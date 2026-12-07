@@ -99,13 +99,18 @@ function boundedHistory(forImage = false) {
   if (selected[0]?.role === 'assistant') selected.shift();
   return selected;
 }
-const providerLabels = { openrouter: 'OpenRouter · Free', groq: 'Groq · dự phòng Free' };
-const paidFallbackModel = 'qwen/qwen3.5-flash-02-23';
 function providerLabelFor(provider, model) {
-  if (provider === 'openrouter' && model === paidFallbackModel) {
-    return 'OpenRouter · Qwen3.5 Flash · trả phí dự phòng';
-  }
-  return providerLabels[provider] || 'AI';
+  const providerName = { gemini: 'Google Gemini API', openrouter: 'OpenRouter', groq: 'Groq' }[provider] || 'AI';
+  const modelName = {
+    'gemini-2.5-flash-lite': 'Gemini 2.5 Flash-Lite',
+    'gemini-3.1-flash-lite': 'Gemini 3.1 Flash-Lite',
+    'gemini-3.5-flash-lite': 'Gemini 3.5 Flash-Lite',
+    'gemini-3.5-flash': 'Gemini 3.5 Flash',
+    'gemini-3.6-flash': 'Gemini 3.6 Flash',
+    'gemini-3.7-flash': 'Gemini 3.7 Flash',
+    'gemini-3.8-flash': 'Gemini 3.8 Flash',
+  }[model?.replace(/^google\//, '')];
+  return modelName ? `${providerName} · ${modelName}` : providerName;
 }
 let providerLabel = 'AI';
 
@@ -177,15 +182,9 @@ async function loadProviderInfo() {
       chatMode.value = 'local';
       updateChatMode();
     }
-    const fallbackAfter = Number(config.free_fallback_after_seconds) || 15;
-    providerLabel = config.paid_fallback_model
-      ? `OpenRouter · Free trước, Qwen trả phí nếu chờ ${fallbackAfter}s`
-      : providerLabelFor(config.provider, config.model);
+    providerLabel = config.provider_label || 'AI';
     document.querySelectorAll('[data-provider-name]').forEach(node => {
       node.textContent = providerLabel;
-      if (config.paid_fallback_model) {
-        node.title = `Model miễn phí chạy trước. OpenRouter có thể gọi ${config.paid_fallback_model} tính phí nếu model miễn phí bị giới hạn, trả lời chưa hoàn tất hoặc quá ${fallbackAfter} giây.`;
-      }
     });
   } catch { /* Keep neutral AI labels when configuration cannot be read. */ }
 }
@@ -358,6 +357,16 @@ function bubble(kind, extraClass = '') {
   return node;
 }
 
+function showLoading(label) {
+  const pending = bubble('assistant', 'pending-message');
+  const ring = element('span', 'loading-ring');
+  ring.setAttribute('aria-hidden', 'true');
+  pending.append(ring, element('span', 'loading-label', label));
+  announce(label);
+  scrollToLatest();
+  return pending;
+}
+
 function scrollToLatest() {
   conversation.scrollTop = conversation.scrollHeight;
 }
@@ -523,14 +532,14 @@ function renderAnswer(text, sourceCards) {
 
 function renderResult(data) {
   if (data.answer_ready !== false) throw new Error('Trạng thái kết quả không hợp lệ.');
-  if (!['greeting', 'out_of_scope', 'insufficient_evidence', 'candidates_found', 'conversation', 'case_explanation', 'image_chat'].includes(data.status)) throw new Error('Định dạng kết quả không hợp lệ.');
+  if (!['greeting', 'capabilities', 'out_of_scope', 'insufficient_evidence', 'candidates_found', 'conversation', 'case_explanation', 'image_chat'].includes(data.status)) throw new Error('Định dạng kết quả không hợp lệ.');
   if (data.status === 'candidates_found' && (!Array.isArray(data.passages) || !data.passages.length)) throw new Error('Định dạng nguồn không hợp lệ.');
   if (data.status === 'case_explanation' && !Array.isArray(data.passages)) throw new Error('Định dạng nguồn không hợp lệ.');
   const answer = bubble('assistant');
-  if (data.status === 'greeting') {
+  if (data.status === 'greeting' || data.status === 'capabilities') {
     assistantLabel(answer, 'BoneScope');
     answer.append(element('p', '', data.answer || 'Xin chào! Mình có thể giúp bạn tra cứu tài liệu.'));
-    announce('Đã nhận phản hồi chào hỏi.');
+    announce('BoneScope đã trả lời.');
     return;
   }
   if (data.status === 'out_of_scope') {
@@ -649,7 +658,8 @@ function renderResult(data) {
       : `Đã tìm thấy câu trả lời và ${data.passages.length} đoạn nguồn tham khảo. Câu trả lời AI chưa được kiểm chứng.`);
 }
 
-function showError(message, question, imageFile = null, mode = chatMode.value, showAttachment = Boolean(imageFile)) {
+function showError(message, question, imageFile = null, mode = chatMode.value,
+  showAttachment = Boolean(imageFile), offerLocalCase = false) {
   transcript.push({ role: 'BoneScope · Lỗi', text: message });
   const error = bubble('assistant', 'error-message');
   assistantLabel(error, 'Không thể hoàn tất yêu cầu');
@@ -665,7 +675,20 @@ function showError(message, question, imageFile = null, mode = chatMode.value, s
     }
     else if (retryRevision === conversationRevision) announce('Chọn lại chế độ đã dùng để thử lại yêu cầu.');
   });
-  error.append(retry);
+  const actions = element('div', 'error-actions');
+  actions.append(retry);
+  if (imageFile && offerLocalCase) {
+    const local = element('button', 'text-action', 'Mở phân tích X-quang cục bộ');
+    local.type = 'button';
+    local.addEventListener('click', () => {
+      if (retryRevision !== conversationRevision || !openCaseModal()) return;
+      chatMode.value = 'local';
+      updateChatMode();
+      selectCaseImage(imageFile);
+    });
+    actions.append(local);
+  }
+  error.append(actions);
   announce(message);
 }
 
@@ -691,25 +714,12 @@ async function sendQuestion(question, newlyAttachedImage = null, imageContextKey
   transcript.push({ role: 'Bạn', text: caption || 'Ảnh đính kèm' });
   exportButton.disabled = false;
   setBusy(true);
-  const pending = bubble('assistant', 'pending-message');
-  assistantLabel(pending, localLookup ? 'Đang tra cứu trên máy' : mode === 'auto' ? 'Đang suy nghĩ và trả lời' : 'Đang tra cứu và soạn bản nháp');
-  const title = element('div', 'pending-title');
-  title.append(element('span', 'spinner'));
-  const progressText = element('span', '', 'Đang xử lý câu hỏi…');
-  title.append(progressText);
-  pending.append(title);
-  pending.append(element('p', 'message-meta', localLookup ? 'Lần đầu có thể cần nạp mô hình tìm kiếm.'
-    : mode === 'auto' ? `${providerLabel} đang đọc ngữ cảnh hội thoại. Câu hỏi về xương sẽ được tra cứu tài liệu.`
-      : `${providerLabel} sẽ soạn bản nháp từ các đoạn tìm được.`));
-  announce('Đang xử lý câu hỏi và ngữ cảnh hội thoại.');
-  scrollToLatest();
+  const pending = showLoading(imageFile ? 'Đang phân tích ảnh…'
+    : localLookup ? 'Đang tra cứu trên máy…'
+      : mode === 'documents' ? 'Đang tra cứu tài liệu…' : 'Đang soạn phản hồi…');
 
   const controller = new AbortController();
   activeController = controller;
-  const startedAt = Date.now();
-  const progressTimer = setInterval(() => {
-    progressText.textContent = `Đang xử lý câu hỏi · ${Math.floor((Date.now() - startedAt) / 1000)} giây`;
-  }, 1000);
   // The query API allows 105s; leave time for its error/result to reach the UI.
   const timer = setTimeout(() => controller.abort(), imageFile ? 90000 : 110000);
   const payload = { question, history, mode };
@@ -717,7 +727,6 @@ async function sendQuestion(question, newlyAttachedImage = null, imageContextKey
   try {
     let response;
     if (imageFile) {
-      progressText.textContent = 'Đang gửi ảnh tới AI để phân tích…';
       const formData = new FormData();
       formData.append('file', imageFile);
       formData.append('question', question);
@@ -743,7 +752,9 @@ async function sendQuestion(question, newlyAttachedImage = null, imageContextKey
         const body = await response.json();
         if (typeof body.detail === 'string') detail = body.detail;
       } catch { /* Keep the readable fallback for non-JSON server errors. */ }
-      throw new Error(detail);
+      const error = new Error(detail);
+      error.offerLocalCase = [429, 502, 503, 504].includes(response.status);
+      throw error;
     }
     const data = await response.json();
     if (revision !== conversationRevision) return;
@@ -766,13 +777,14 @@ async function sendQuestion(question, newlyAttachedImage = null, imageContextKey
         cancelled.append(element('p', 'message-meta', 'Bạn có thể gửi câu hỏi khác. Yêu cầu đã gửi có thể vẫn được máy chủ xử lý.'));
         announce('Đã dừng chờ phản hồi.');
       } else showError(localLookup ? 'Tra cứu trên máy quá thời gian chờ. Hãy thử lại.'
-        : `Đã hết thời gian chờ ${imageFile ? 'phân tích ảnh' : 'tra cứu và tạo bản nháp'}. Hãy kiểm tra kết nối ${providerLabel} hoặc thử lại sau.`, caption, imageFile, mode, showAttachment);
+        : `Đã hết thời gian chờ ${imageFile ? 'phân tích ảnh' : 'tra cứu và tạo bản nháp'}. Hãy kiểm tra kết nối ${providerLabel} hoặc thử lại sau.`,
+        caption, imageFile, mode, showAttachment, true);
     } else {
-      showError(error.message || 'Đã xảy ra lỗi khi tra cứu.', caption, imageFile, mode, showAttachment);
+      showError(error.message || 'Đã xảy ra lỗi khi tra cứu.', caption, imageFile, mode, showAttachment, error.offerLocalCase);
     }
   } finally {
     clearTimeout(timer);
-    clearInterval(progressTimer);
+    pending.remove();
     if (activeController === controller) activeController = null;
     if (revision === conversationRevision) {
       setBusy(false);
@@ -1046,7 +1058,7 @@ function normalizedFilename(name) {
 function openCaseModal() {
   if (caseBusy || submit.disabled) {
     announce('Hãy đợi yêu cầu hiện tại hoàn tất hoặc dừng chờ trước khi mở ca.');
-    return;
+    return false;
   }
   setSidebar(false);
   resetCaseForm();
@@ -1054,6 +1066,14 @@ function openCaseModal() {
   setCaseStep(0, false);
   caseDialog.showModal();
   caseImage.focus();
+  return true;
+}
+
+function selectCaseImage(file) {
+  const transfer = new DataTransfer();
+  transfer.items.add(file);
+  caseImage.files = transfer.files;
+  caseImage.dispatchEvent(new Event('change'));
 }
 
 document.getElementById('open-case-dialog').addEventListener('click', openCaseModal);
@@ -1185,10 +1205,7 @@ async function loadReferenceImage() {
     }
     const blob = await response.blob();
     if (!caseDialog.open || requestId !== referenceImageRequest) return;
-    const transfer = new DataTransfer();
-    transfer.items.add(new File([blob], `${imageId}.jpeg`, { type: 'image/jpeg' }));
-    caseImage.files = transfer.files;
-    caseImage.dispatchEvent(new Event('change'));
+    selectCaseImage(new File([blob], `${imageId}.jpeg`, { type: 'image/jpeg' }));
   } catch (error) {
     if (caseDialog.open && requestId === referenceImageRequest) {
       caseImageMatchNote.textContent = '';
@@ -1505,13 +1522,8 @@ caseForm.addEventListener('submit', async event => {
     const explainMode = chatMode.value === 'local' ? 'local' : 'documents';
     setBusy(true);
     const revision = conversationRevision;
-    const pending = bubble('assistant', 'pending-message');
-    assistantLabel(pending, 'Đang đối chiếu kho tài liệu cho nhãn dự đoán');
-    const pendingRow = element('div', 'pending-title');
-    pendingRow.append(element('span', 'spinner'), element('span', '', explainMode === 'local'
-      ? 'Đang tìm tài liệu trên máy…' : 'Đang tra cứu nguồn và tạo giải thích học thuật…'));
-    pending.append(pendingRow);
-    scrollToLatest();
+    const pending = showLoading(explainMode === 'local'
+      ? 'Đang tra cứu trên máy…' : 'Đang soạn giải thích…');
 
     try {
       activeController = caseController;
@@ -1546,6 +1558,7 @@ caseForm.addEventListener('submit', async event => {
         showError(explainErr.name === 'AbortError' ? (stoppedByUser ? 'Đã dừng chờ giải thích. Kết quả phân loại vẫn được giữ; tác vụ trên máy chủ có thể vẫn đang chạy.' : 'Đã hết thời gian chờ giải thích. Bạn có thể hỏi tiếp về kết quả đã có.') : (explainErr.message || 'Không lấy được giải thích tài liệu.'), `Giải thích ý nghĩa nhãn ${caseData.top1} và giới hạn của điểm mô hình`);
       }
     } finally {
+      pending.remove();
       if (revision === conversationRevision) {
         setBusy(false);
         input.focus();

@@ -13,6 +13,7 @@ from tools import chatbot_doctor as doctor, run_chatbot as runner
 
 
 def test_doctor_hides_key_and_handles_bare_env_value(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "openrouter")
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.delenv("OPENROUTER_MODEL", raising=False)
     (tmp_path / ".env").write_text("OPENROUTER_API_KEY=sentinel-not-a-real-key\nOPENROUTER_MODEL\n", encoding="utf-8")

@@ -58,7 +58,13 @@ def main(argv=None):
                 print(f"[WARN] {check['name']}: {check['detail']}", flush=True)
         # Keep the reserved socket so a second process cannot take it between
         # the port check and uvicorn startup.
-        server.run(sockets=[listener])
+        try:
+            server.run(sockets=[listener])
+        except KeyboardInterrupt:
+            # Ctrl+C is the normal way to stop this local server. asyncio.run
+            # cancels its main task first, then raises KeyboardInterrupt.
+            print("\nBoneScope đã dừng.", flush=True)
+            return 0
         return 0 if server.started else 1
     finally:
         listener.close()

@@ -1004,15 +1004,36 @@ kbd {
   background: var(--surface-container-low);
 }
 
-/* Shimmer Pending State */
-.pending-message::after {
-  height: 44px;
-  width: min(78%, 480px);
-  border-radius: 8px;
-  background:
-    linear-gradient(90deg, var(--surface-container) 25%, var(--surface-high) 50%, var(--surface-container) 75%) 0 0 / 200% 10px no-repeat,
-    linear-gradient(90deg, var(--surface-container) 25%, var(--surface-high) 50%, var(--surface-container) 75%) 0 20px / 140% 10px no-repeat;
-  animation: shimmer-sweep 1.8s linear infinite;
+.message.pending-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  width: fit-content;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.loading-ring {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid color-mix(in srgb, var(--primary), transparent 75%);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 850ms linear infinite;
+}
+
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
 
 /* Active Case Banner & Case Summary */
@@ -1276,11 +1297,6 @@ dialog::backdrop {
   50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--success), transparent 92%); }
 }
 
-@keyframes shimmer-sweep {
-  from { background-position: 200% 0, 200% 20px; }
-  to { background-position: -200% 0, -200% 20px; }
-}
-
 @keyframes citation-pulse {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary), transparent 35%); }
   50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary), transparent 85%); }
@@ -1332,7 +1348,7 @@ dialog::backdrop {
   .xray-scanline,
   .local-indicator i,
   .status-dot,
-  .pending-message::after,
+  .loading-ring,
   .welcome-intro,
   .suggestion,
   .quick-prompts,

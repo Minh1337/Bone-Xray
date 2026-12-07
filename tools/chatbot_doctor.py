@@ -36,17 +36,22 @@ def inspect_workspace(root=ROOT, *, module_available=None):
         from dotenv import dotenv_values
         values.update(dotenv_values(root / ".env") if (root / ".env").is_file() else {})
     values.update(os.environ)
-    provider = values.get("LLM_PROVIDER", "openrouter")
-    model = values.get("OPENROUTER_MODEL", "openrouter/free") or ""
-    paid = values.get("OPENROUTER_PAID_FALLBACK_MODEL", "qwen/qwen3.5-flash-02-23")
-    valid = provider == "openrouter" and (model == "openrouter/free" or model.endswith(":free"))
-    valid = valid and paid == "qwen/qwen3.5-flash-02-23"
-    add("provider_config", "PASS" if valid else "ERROR",
-        "Provider/model allowlist valid" if valid else "Use OpenRouter Free primary and the configured Qwen fallback; see .env.example")
-    has_key = bool((values.get("OPENROUTER_API_KEY") or "").strip())
-    add("provider_key", "PASS" if has_key else "WARN",
-        "Key configured (value hidden)" if has_key
-        else "OPENROUTER_API_KEY missing; greetings/local history still work")
+    if available("openai"):
+        from rag.generation import DraftError, DraftSettings
+        try:
+            settings = DraftSettings.from_env(require_key=False, values=values)
+        except DraftError as exc:
+            add("provider_config", "ERROR", str(exc))
+        else:
+            detail = (f"{settings.label} pool ({settings.model_strategy}): {', '.join(settings.model_pool)}"
+                      if settings.provider == "gemini" and settings.model_strategy in {"random", "priority"}
+                      else f"{settings.label} model: {settings.model}")
+            add("provider_config", "PASS", detail)
+            add("provider_key", "PASS" if settings.api_key else "WARN",
+                "Key configured (value hidden)" if settings.api_key
+                else f"{settings.key_name} missing; local lookup still works")
+    else:
+        add("provider_config", "ERROR", "OpenAI SDK missing; cannot check provider configuration")
 
     manifest_path = root / "rag/index/manifest.json"
     if manifest_path.is_file():

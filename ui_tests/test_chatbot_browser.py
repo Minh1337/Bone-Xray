@@ -81,14 +81,17 @@ class ChromePage:
 
 @pytest.fixture
 def offline_chatbot(monkeypatch):
-    monkeypatch.setenv("LLM_PROVIDER", "openrouter")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "test-only-no-network")
-    monkeypatch.setenv("OPENROUTER_MODEL", "openrouter/free")
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only-no-network")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.6-flash")
+    monkeypatch.setenv("GEMINI_VISION_MODEL", "gemini-3.6-flash")
+    monkeypatch.setenv("GEMINI_MODEL_STRATEGY", "fixed")
     monkeypatch.setattr(demo_api, "btxrd_hash_index", lambda: {})
     image_calls = []
 
-    async def image_answer(question, image_bytes, _mime, _settings, history=None, **kwargs):
-        image_calls.append({"question": question, "raw": image_bytes, "history": history or []})
+    async def image_answer(question, image_bytes, _mime, settings, history=None, **kwargs):
+        image_calls.append({"question": question, "raw": image_bytes, "history": history or [],
+                            "model": settings.vision_model})
         if question == "Lỗi ảnh tạm thời" and sum(x["question"] == question for x in image_calls) == 1:
             raise DraftError("fixture_unavailable", "Lỗi giả lập để kiểm tra nút thử lại.")
         return "**Mô tả giả lập offline.** Đây là ảnh hình học dùng kiểm thử. [S1]", "vision-fixture"
@@ -172,7 +175,7 @@ def test_browser_image_context_and_sqlite_lifecycle(offline_chatbot, tmp_path):
                 await page.call("Page.enable")
                 await page.call("Page.navigate", url=origin)
                 await page.wait("!!document.querySelector('#question') && typeof sendQuestion==='function'")
-                await page.wait("document.querySelector('[data-provider-name]')?.textContent.includes('OpenRouter')")
+                await page.wait("document.querySelector('[data-provider-name]')?.textContent.includes('Google Gemini API')")
 
                 # Attach once; subsequent turns must resend the same in-memory File.
                 await page.evaluate("{const bytes=Uint8Array.from(atob('"+encoded+"'),c=>c.charCodeAt(0));"
@@ -182,6 +185,12 @@ def test_browser_image_context_and_sqlite_lifecycle(offline_chatbot, tmp_path):
                 await page.wait("document.querySelector('#attachment-preview').naturalWidth === 64")
                 await page.send("Lỗi ảnh tạm thời")
                 await page.wait("!!document.querySelector('.error-message')")
+                assert image_calls[0]["model"] == "gemini-3.6-flash"
+                await page.click(".error-actions button:nth-child(2)")
+                await page.wait("document.querySelector('#case-dialog').open && document.querySelector('#case-image').files[0]?.name === 'smoke-image.png'")
+                assert await page.evaluate("document.querySelector('#chat-mode').value === 'local'")
+                await page.click("#close-case-dialog")
+                await page.evaluate("{const mode=document.querySelector('#chat-mode');mode.value='auto';mode.dispatchEvent(new Event('change'));}")
                 await page.wait("document.querySelector('#messages .message-image img').naturalWidth === 64")
                 await page.click('#messages .message-image')
                 await page.wait("document.querySelector('#image-viewer').open && document.querySelector('#viewed-image').naturalWidth === 64")

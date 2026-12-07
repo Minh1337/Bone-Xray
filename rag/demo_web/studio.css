@@ -112,9 +112,6 @@ button:active:not(:disabled) { transform:translateY(1px) }
 .assistant-tools { margin-left:34px }
 .text-action { min-height:40px; padding:8px 10px; font-size:12px }
 .error-message { padding:18px; border-radius:14px }
-.pending-title { color:var(--secondary) }
-.spinner { width:9px; height:9px; margin:0 5px; border:0; border-radius:3px; background:var(--primary); animation:studio-breathe 1.6s var(--ease) infinite }
-.pending-message::after { content:''; display:block; height:40px; width:min(75%,460px); margin:6px 0 0 40px; border-radius:7px; background:linear-gradient(var(--surface-container) 0 0) 0 0/100% 9px no-repeat,linear-gradient(var(--surface-container) 0 0) 0 20px/70% 9px no-repeat; animation:studio-breathe 1.6s var(--ease) infinite }
 .composer-wrap { padding-top:10px }
 .composer { padding:18px 18px 12px; border-radius:19px; box-shadow:0 6px 28px #20383109 }
 .composer:focus-within { box-shadow:0 0 0 3px color-mix(in srgb,var(--primary),transparent 92%) }

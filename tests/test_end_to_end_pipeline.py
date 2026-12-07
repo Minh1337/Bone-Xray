@@ -19,8 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_real_model_and_real_retriever_end_to_end_pipeline(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "openrouter")
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-only-no-network")
-    monkeypatch.setenv("OPENROUTER_MODEL", "openrouter/free")
-    monkeypatch.setenv("OPENROUTER_REASONING_EFFORT", "none")
+    monkeypatch.setenv("OPENROUTER_MODEL", "google/gemini-2.5-flash-lite")
     monkeypatch.setenv("OPENROUTER_TIMEOUT_SECONDS", "35")
     monkeypatch.setenv("OPENROUTER_MAX_OUTPUT_TOKENS", "1600")
 
@@ -28,7 +27,7 @@ def test_real_model_and_real_retriever_end_to_end_pipeline(monkeypatch):
         assert len(passages) >= 1
         from rag.generation import DraftText
         return DraftText("### Kết quả mô hình\nTop-1 osteosarcoma.\n### Tài liệu nói gì về khái niệm\nSarcoma xương [S1].\n### Giới hạn\nChỉ học tập.",
-                         "openrouter", "openrouter/free")
+                         "openrouter", "google/gemini-2.5-flash-lite")
 
     monkeypatch.setattr("rag.case_context.explain_case", fake_explain)
 
@@ -83,8 +82,7 @@ def test_real_model_and_real_retriever_end_to_end_pipeline(monkeypatch):
 def test_btxrd_reference_image_lookup_autofill_and_real_model_inference(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "openrouter")
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-only-no-network")
-    monkeypatch.setenv("OPENROUTER_MODEL", "openrouter/free")
-    monkeypatch.setenv("OPENROUTER_REASONING_EFFORT", "none")
+    monkeypatch.setenv("OPENROUTER_MODEL", "google/gemini-2.5-flash-lite")
     monkeypatch.setenv("OPENROUTER_TIMEOUT_SECONDS", "35")
     monkeypatch.setenv("OPENROUTER_MAX_OUTPUT_TOKENS", "1600")
 

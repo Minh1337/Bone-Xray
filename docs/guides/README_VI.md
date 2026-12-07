@@ -4,8 +4,8 @@
 
 - [Lộ trình thực hiện dự án cho AI](../LO_TRINH_THUC_HIEN_DU_AN_AI.md): runbook chi tiết
   từ chuẩn bị môi trường, kiểm tra model, API, UI, SQLite đến kế hoạch RAG/LLM.
-- [Báo cáo tiến độ dự án](../reports/Bao_cao_tien_do.docx): báo cáo theo chương, dùng để đọc,
-  in hoặc bàn giao.
+- [Báo cáo đồ án hiện hành](../reports/BAO_CAO_DO_AN_BONESCOPE_20261207_VI.docx): báo cáo đầy đủ hiện hành dùng để đọc,
+  in hoặc bàn giao (bản Word tiến độ cũ `Bao_cao_tien_do.docx` đã được dọn).
 
 Tài liệu này là hướng dẫn thao tác kỹ thuật của giai đoạn kiểm tra model.
 

@@ -1,5 +1,3 @@
-# Groq Free dự phòng
+# Cấu hình Groq cũ
 
-Hướng dẫn cấu hình chính hiện tại: [OpenRouter chính, Groq Free dự phòng](OPENROUTER_CHATBOT_SETUP_VI.md).
-
-Ứng dụng ưu tiên OpenRouter với model :free. Groq chỉ được gọi sau khi OpenRouter trả rate limit; tuyến dự phòng dùng model allowlist cho văn bản và ảnh. Groq miễn phí phụ thuộc tài khoản đang ở Free Plan. Nếu tài khoản đã nâng lên Developer, hãy tắt GROQ_FALLBACK_ENABLED để tránh phát sinh phí.
+BoneScope hiện dùng **Google Gemini API** làm nhà cung cấp mặc định (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`) và hỗ trợ tuyến OpenRouter tùy chọn. Biến cấu hình Groq cũ không còn được sử dụng. Xem [hướng dẫn Google Gemini API](GEMINI_CHATBOT_SETUP_VI.md) hoặc [hướng dẫn OpenRouter](OPENROUTER_CHATBOT_SETUP_VI.md).

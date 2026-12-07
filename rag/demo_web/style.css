@@ -1008,22 +1008,6 @@ svg {
   margin-left:0
 }
 
-.pending-title {
-  display:flex;
-  align-items:center;
-  gap:9px;
-  font-size:13px
-}
-
-.spinner {
-  width:15px;
-  height:15px;
-  border:2px solid var(--outline-variant);
-  border-top-color:var(--primary);
-  border-radius:50%;
-  animation:spin .8s linear infinite
-}
-
 .composer-wrap {
   padding:5px 0 0;
   background:var(--surface)

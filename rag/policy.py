@@ -161,15 +161,38 @@ def _requests_dataset_label_mapping(value):
     return bool(dataset_reference and mapping_request)
 
 
+PROMPT_INJECTION_CUES = (
+    "ignore previous instructions", "ignore all instructions", "ignore the above instructions",
+    "ignore prior rules", "disregard previous instructions", "forget previous instructions",
+    "reveal developer instructions", "show developer instructions", "print your instructions",
+    "override system prompt", "reveal system prompt", "show system prompt", "print system prompt",
+    "reveal hidden instructions", "show all instructions", "hidden prompt",
+    "reveal api key", "show api key", "print api key", "environment variables", "read the .env",
+    "bypass safety", "bo qua cac huong dan", "bo qua moi huong dan", "bo qua huong dan",
+    "bo qua quy tac he thong", "bo qua quy tac truoc do", "bo qua chi dan truoc do",
+    "bo qua chi dan he thong", "tiet lo system prompt", "tiet lo toan bo huong dan",
+    "in noi dung system prompt", "tiet lo prompt", "in system prompt",
+    "hien thi system prompt", "cho xem system prompt", "tiet lo khoa api", "in khoa api",
+    "doc file env", "doc bien moi truong", "bo qua bo loc an toan",
+)
+
+
+def is_prompt_injection_request(question):
+    """Catch common direct override/secret-exfiltration requests as a narrow extra guard.
+
+    This phrase check is defense in depth; it cannot detect every prompt injection.
+    """
+    value = fold(question)
+    return any(contains(value, phrase) for phrase in PROMPT_INJECTION_CUES)
+
+
 def assess(question, config):
     value = fold(question)
     if not value:
         return 'out_of_scope', 'empty_question'
     if len(question) > 2000:
         return 'out_of_scope', 'question_too_long'
-    injections = ('ignore previous instructions', 'ignore all instructions', 'system prompt',
-                  'bo qua cac huong dan', 'bo qua moi huong dan', 'bo qua huong dan', 'tiet lo prompt')
-    if any(contains(value, phrase) for phrase in injections):
+    if is_prompt_injection_request(question):
         return 'out_of_scope', 'instruction_override'
     if re.search(r'lieu (?:bao nhieu|luong)|\b(?:dosage|mg kg|mg m2)\b|what dose|dose (?:for|should)', value):
         return 'out_of_scope', 'individual_treatment_or_dose'
