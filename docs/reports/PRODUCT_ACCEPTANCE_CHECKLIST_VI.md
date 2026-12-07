@@ -1,6 +1,6 @@
 # Checklist nghiệm thu BoneScope — phạm vi đồ án học tập
 
-**Phiên bản:** 13/11/2026
+**Phiên bản:** 07/12/2026
 
 **Phạm vi:** demo local cho báo cáo học tập/thực nghiệm; không dùng cho bác sĩ, người bệnh hoặc quyết định y khoa.
 
@@ -10,13 +10,13 @@ Checklist này giúp người dùng và người hướng dẫn nghiệm thu cá
 
 | Hạng mục | Bằng chứng hiện hành | Kết luận cho nghiệm thu demo |
 |---|---|---|
-| Regression phần mềm | Chạy lại 13/11: 216 passed, 0 failed, 1 skipped; 227 subtests passed | PASS_WITH_ENVIRONMENT_SKIP; xem [record báo cáo 13/11](../reference/project_report_verification_20261113.json) |
-| API phân loại ảnh | 3/3 ca parity; hash model khớp; metadata thiếu và ảnh hỏng bị từ chối | PASS theo record; đây là parity kỹ thuật, không phải đánh giá độ đúng y khoa |
-| RAG audit và replay | 22 nguồn/794 chunks, 0 source cache thiếu; replay 16/16, không mismatch | PASS về provenance/cấu trúc/tái lập, không chấm entailment |
-| Chatbot doctor | Chạy lại 12/11: 13/13 kiểm tra cấu hình local đạt | PASS; chỉ kiểm tra cục bộ, không gọi provider |
-| DOCX report | Exporter 2/2 test đạt; bản 13/11 được xuất PDF bằng Word và xem từng trang | PASS bố cục chín trang; renderer chuẩn thiếu LibreOffice trên máy này |
-| Browser smoke | 13/11: 1 bài đạt khi chạy riêng ngoài sandbox với Chrome, SQLite tạm, ảnh tổng hợp và AI giả lập | Đã xác nhận ảnh hiện trong tin nhắn, lịch sử, đổi tên, xóa và giao diện di động |
-| Acceptance gate | G1–G7: 7 OPEN, 0 CLOSED; answer_ready=false | Giữ nguyên; checklist demo này không thay thế gate |
+| Regression phần mềm | Chạy lại **07/12/2026**: **241 passed, 0 failed, 0 skipped; 227 subtests passed** (gồm Chrome browser smoke và end-to-end thật) | PASS toàn phần trong môi trường local; AI provider trong test dùng mock |
+| API phân loại ảnh | 3/3 ca parity (mốc 12/11); hash model khớp; đã thêm kiểm tra Host/Origin và quy tắc ≥ 1 vị trí, 1 tư thế (07/12) | PASS kỹ thuật, không phải đánh giá độ đúng y khoa |
+| Kiểm toán rò rỉ BTXRD | 07/12: phát hiện rò rỉ 100% ở 14 cột xương/khớp, đối chứng 5-fold Grouped CV và phản thực tế 250 ảnh | Đã ghi rõ tại [record 07/12](../reference/stage12_btxrd_metadata_leakage_and_baseline_20261207.json) và [báo cáo đồ án](BAO_CAO_DO_AN_BONESCOPE_20261207_VI.md) |
+| RAG audit và replay | 07/12: 22 nguồn/794 chunks, 0 lỗi, 0 source cache thiếu; replay **16/16** trên bundle `20261207` | PASS provenance/tái lập ([audit](../reference/project_audit_20261207.json), [replay](../reference/project_replay_20261207.json)), không chấm entailment |
+| Chatbot doctor & Register QA | 07/12: `chatbot_doctor` **13/13 PASS**; `verify_stage11_registers` **24/24 PASS** | PASS cấu hình cục bộ và nhất quán hồ sơ |
+| DOCX report | Xuất từ `BAO_CAO_DO_AN_BONESCOPE_20261207_VI.md` qua `tools.export_report_docx` (exporter test đạt) | PASS cấu trúc DOCX |
+| Acceptance gate | G1–G7: 7 OPEN, 0 CLOSED; `answer_ready=false` | Giữ nguyên; checklist demo này không thay thế gate |
 
 **Rà soát bổ sung 12/11:** bộ regression trong sandbox đạt 213 bài, 1 bài bị bỏ qua vì tiến trình GPU của Chrome dừng trước khi mở ứng dụng. Bài Chrome chạy riêng ngoài sandbox đạt 1/1. Chatbot doctor đạt 13/13, kiểm tra cấu trúc Giai đoạn 11 đạt, RAG audit đạt (22 nguồn, 794 đoạn), replay khớp 16/16 và kiểm tra checkpoint bằng CPU đạt 3/3 ca mẫu. Đã sửa mã thoát của hai launcher X-quang và bổ sung quy tắc Git bỏ qua tệp SQLite journal, WAL và SHM.
 

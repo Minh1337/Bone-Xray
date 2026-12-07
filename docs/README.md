@@ -6,18 +6,23 @@
 
 ## Trạng thái hiện hành
 
-BoneScope hiện là nguyên mẫu nghiên cứu giáo dục chạy cục bộ, gồm pipeline phân loại X-quang, Research Studio, hội thoại RAG và chatbot ảnh nhiều lượt. Lượt kiểm tra báo cáo ngày 13/11 đạt `216 passed / 1 skipped / 227 subtests`; bài Chrome bị skip trong sandbox nhưng đạt `1/1` khi chạy riêng với ảnh tổng hợp. Audit RAG đạt `22 nguồn / 794 chunks`, replay `16/16`, chatbot doctor `13/13`. API parity `3/3` là kết quả ngày 12/11. Đây là kiểm thử phần mềm và tính toàn vẹn artifact, không phải kiểm định lâm sàng hoặc đánh giá độc lập. Xem [bàn giao](../START_HERE_NEXT_CODEX_VI.md), [record 13/11](reference/project_report_verification_20261113.json) và [báo cáo hiện hành](reports/BAO_CAO_TONG_KET_DO_AN_BONESCOPE_20261113_VI.md).
+BoneScope hiện là nguyên mẫu nghiên cứu giáo dục chạy cục bộ, gồm pipeline phân loại X-quang, Research Studio, hội thoại RAG và chatbot ảnh nhiều lượt. Lượt kiểm tra hiện hành ngày **07/12/2026** đạt `241 passed / 0 failed / 0 skipped / 227 subtests` (bao gồm browser smoke và end-to-end thật với Swin + E5). Audit RAG đạt `22 nguồn / 794 chunks`, replay `16/16` (bundle `20261207`), chatbot doctor `13/13`, register QA `24/24`. API parity `3/3` là kết quả ngày 12/11. Đây là kiểm thử phần mềm và tính toàn vẹn artifact, không phải kiểm định lâm sàng hoặc đánh giá độc lập. Xem [bàn giao](../START_HERE_NEXT_CODEX_VI.md), [audit 07/12](reference/project_audit_20261207.json), [replay 07/12](reference/project_replay_20261207.json) và [báo cáo đồ án hiện hành](reports/BAO_CAO_DO_AN_BONESCOPE_20261207_VI.md).
 
 `answer_ready=false`, ngưỡng retrieval vẫn `AWAITING_LABELS`, và cả 7 acceptance gates vẫn `OPEN`. Không sử dụng hệ thống để chẩn đoán, triage, theo dõi hoặc điều trị.
 
 Để chạy nhanh trên máy mới, đọc [README tiếng Anh](../README.md) hoặc [README tiếng Việt](../README_VI.md). Để tiếp quản công việc kỹ thuật, đọc [trạng thái dự án](PROJECT_STATUS_VI.md), [quy trình nghiên cứu](guides/RESEARCH_WORKFLOW_VI.md) và [bản bàn giao](../START_HERE_NEXT_CODEX_VI.md).
 
+Để chuyển bản chatbot gọn cho buổi trình diễn, dùng [hướng dẫn tạo gói demo](../README_DEMO_VI.md); các biện pháp prompt injection được mô tả tại [PROMPT_INJECTION_MITIGATIONS_VI.md](reference/PROMPT_INJECTION_MITIGATIONS_VI.md).
+
 | Tài liệu | Nội dung |
 | --- | --- |
 | [README tiếng Việt](../README_VI.md) | Cài đặt, khởi động, sử dụng và kiểm thử trên máy mới |
+| [Gói trình diễn chatbot](../README_DEMO_VI.md) | ZIP gọn và lệnh cài đặt một lượt trên Windows |
+| [Giảm nguy cơ prompt injection](reference/PROMPT_INJECTION_MITIGATIONS_VI.md) | Các lớp kiểm soát hiện có, giới hạn và kiểm tra thủ công |
 | [Trạng thái dự án](PROJECT_STATUS_VI.md) | Điểm bàn giao, thay đổi gần đây, kiểm thử và thứ tự phát triển tiếp |
-| [Báo cáo tổng kết đồ án 13/11/2026](reports/BAO_CAO_TONG_KET_DO_AN_BONESCOPE_20261113_VI.md) | Kiến trúc, dữ liệu, phương pháp, kết quả ảnh/RAG, chatbot, kiểm chứng và giới hạn |
-| [Báo cáo tổng kết đồ án DOCX 13/11/2026](reports/BAO_CAO_TONG_KET_DO_AN_BONESCOPE_20261113_VI.docx) | Bản Word chín trang, đã xem trực quan sau khi xuất PDF bằng Word |
+| [Báo cáo đồ án hiện hành 07/12/2026](reports/BAO_CAO_DO_AN_BONESCOPE_20261207_VI.md) | Kiến trúc, dữ liệu, phương pháp, kiểm toán rò rỉ metadata BTXRD, đối chứng/phản thực tế, RAG, kiểm chứng và giới hạn |
+| [Báo cáo đồ án DOCX 07/12/2026](reports/BAO_CAO_DO_AN_BONESCOPE_20261207_VI.docx) | Bản Word xuất từ báo cáo đồ án hiện hành để nộp và trình bày |
+| [Kiểm toán rò rỉ metadata BTXRD & baseline 07/12/2026](reference/stage12_btxrd_metadata_leakage_and_baseline_20261207.json) | Đối chứng 5-fold StratifiedGroupKFold (22 vs 8 trường sạch) và phản thực tế ảnh đen/nhiễu trên checkpoint |
 | [Báo cáo kiến thức kỹ năng và tiến độ 14/11/2026](reports/BAO_CAO_KIEN_THUC_KY_NANG_VA_TIEN_DO_BONESCOPE_20261114_VI.md) | Giải thích công nghệ dùng ở từng phần, kỹ năng thực hiện và bảng mốc hoàn thành từ lúc khởi tạo |
 | [Bản Word báo cáo kiến thức kỹ năng và tiến độ](reports/BAO_CAO_KIEN_THUC_KY_NANG_VA_TIEN_DO_BONESCOPE_20261114_VI.docx) | Bản DOCX của báo cáo bổ trợ để trình bày với giảng viên |
 | [Record kiểm tra báo cáo kiến thức kỹ năng 14/11/2026](reference/knowledge_skills_progress_report_verification_20261114.json) | Hash hai bản báo cáo, kết quả kiểm tra liên kết, bài test bộ xuất và 10 trang Word đã xem |
@@ -40,7 +45,6 @@ BoneScope hiện là nguyên mẫu nghiên cứu giáo dục chạy cục bộ, 
 | [Kho nguồn RAG](guides/README_RAG_CORPUS_VI.md) | Thu thập, chia đoạn và quản lý nguồn |
 | [Chỉ mục RAG](guides/README_RAG_INDEX_VI.md) | Embedding, truy xuất và kết quả đánh giá |
 | `reference/api_reference_local.json` | Dữ liệu tham chiếu cho `python -m bonescope.verify_api` |
-| [Báo cáo tiến độ](reports/Bao_cao_tien_do.docx) | Báo cáo Word lịch sử, snapshot 27/10/2026; không phải trạng thái hiện hành |
 | [Báo cáo Giai đoạn 11 — 29/10/2026](reports/BAO_CAO_GIAI_DOAN_11_2026-10-29.md) | Snapshot có dẫn nguồn về bằng chứng kỹ thuật, giới hạn, 7 cổng nghiệm thu và runbook đóng cổng; không phải sign-off lâm sàng |
 
 Các đường dẫn lệnh trong tài liệu được hiểu từ thư mục gốc `BONESCOPE/`, trừ khi có ghi khác.

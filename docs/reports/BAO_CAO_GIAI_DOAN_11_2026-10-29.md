@@ -2,7 +2,7 @@
 
 ## Cập nhật tổng kết hiện hành 12/11/2026
 
-Đã lập [báo cáo tổng kết đồ án bản 12/11](BAO_CAO_TONG_KET_DO_AN_BONESCOPE_20261112_VI.md), tách rõ trạng thái nguyên mẫu học tập khỏi nghiệm thu độc lập. Bản demo local có các luồng chatbot, RAG, phân loại ảnh và lịch sử hội thoại; kết quả kỹ thuật gần nhất được lưu tại [record xác minh 12/11](../reference/project_verification_20261112.json): 213 passed, 1 skipped, RAG audit 22 nguồn/794 chunks, replay 16/16, API parity 3/3. Browser smoke lượt này skip vì Chrome renderer crash trước khi mở ứng dụng; smoke 09/11 đã PASS.
+Đã lập [báo cáo đồ án hiện hành](BAO_CAO_DO_AN_BONESCOPE_20261207_VI.md) (các bản nháp cũ 09–13/11 đã được dọn), tách rõ trạng thái nguyên mẫu học tập khỏi nghiệm thu độc lập. Bản demo local có các luồng chatbot, RAG, phân loại ảnh và lịch sử hội thoại; kết quả kỹ thuật mốc 12/11 được lưu tại [record xác minh 12/11](../reference/project_verification_20261112.json): 213 passed, 1 skipped, RAG audit 22 nguồn/794 chunks, replay 16/16, API parity 3/3. Browser smoke lượt này skip vì Chrome renderer crash trước khi mở ứng dụng; smoke 09/11 đã PASS.
 
 Sáu trên bảy bước checklist kỹ thuật hẹp có artifact, còn bước hiệu chỉnh ngưỡng retrieval chờ nhãn phù hợp. Đây không phải phần trăm hoàn thành toàn dự án. **G1–G7 vẫn 7 OPEN / 0 CLOSED**; `answer_ready=false`. Review nội bộ AI-only được ghi riêng trong [báo cáo 12/11](STAGE11_AI_INTERNAL_GATE_REVIEW_20261112_VI.md). Các đoạn tiếp theo giữ lại diễn tiến và bằng chứng lịch sử của Giai đoạn 11.
 

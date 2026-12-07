@@ -10,7 +10,7 @@ BoneScope đã hình thành một nguyên mẫu tích hợp: nhận ảnh X-quan
 
 Nguyên mẫu có thể trình diễn cục bộ trong phạm vi học tập. Lượt xác minh ngày 13/11 ghi 216 kiểm thử đạt, 1 skip trong sandbox, 227 subtests đạt; Chrome smoke riêng đạt 1/1 với dữ liệu tổng hợp và AI giả lập. Audit RAG đạt 22 nguồn/794 đoạn, replay 16/16. Đây là **bằng chứng kỹ thuật**, chưa phải đánh giá độc lập chất lượng chẩn đoán hoặc độ đúng của câu trả lời. Bảy gate G1–G7 vẫn `OPEN`; `answer_ready=false`. Đối chiếu hẹp của Giai đoạn 11 có 6/7 bước có artifact, bước hiệu chỉnh ngưỡng từ nhãn độc lập còn chờ. Vì vậy báo cáo không gán một tỷ lệ “100% toàn dự án”.
 
-**Cách đọc báo cáo:** phần 1–3 giải thích hệ thống và kiến thức; phần 4 ánh xạ công nghệ đến nơi dùng; phần 5 trình bày kỹ năng qua quy trình thực hiện; phần 6 là bảng tiến độ theo thời gian; phần 7 nêu phần đã đủ cho demo và phần nghiên cứu còn mở. Báo cáo tổng kết kỹ thuật và số liệu thí nghiệm chi tiết nằm trong [báo cáo đồ án ngày 13/11](BAO_CAO_TONG_KET_DO_AN_BONESCOPE_20261113_VI.md).
+**Cách đọc báo cáo:** phần 1–3 giải thích hệ thống và kiến thức; phần 4 ánh xạ công nghệ đến nơi dùng; phần 5 trình bày kỹ năng qua quy trình thực hiện; phần 6 là bảng tiến độ theo thời gian; phần 7 nêu phần đã đủ cho demo và phần nghiên cứu còn mở. Báo cáo đồ án đầy đủ và số liệu thí nghiệm mới nhất nằm trong [báo cáo đồ án hiện hành (07/12/2026)](BAO_CAO_DO_AN_BONESCOPE_20261207_VI.md).
 
 <!-- pagebreak -->
 
@@ -204,7 +204,7 @@ Luồng này cho thấy kỹ năng kỹ thuật gắn với **ra quyết định
 
 ### Hồ sơ trong dự án
 
-- [Báo cáo tổng kết đồ án ngày 13/11](BAO_CAO_TONG_KET_DO_AN_BONESCOPE_20261113_VI.md) trình bày phương pháp và số liệu chi tiết.
+- [Báo cáo đồ án hiện hành (07/12/2026)](BAO_CAO_DO_AN_BONESCOPE_20261207_VI.md) trình bày phương pháp, phân tích rò rỉ metadata BTXRD và số liệu chi tiết (thay thế bản nháp 13/11 đã dọn).
 - [Bản bàn giao hiện hành](../../START_HERE_NEXT_CODEX_VI.md) ghi điểm dừng, lệnh chạy, giới hạn và kiểm chứng.
 - [Record kiểm chứng 13/11](../reference/project_report_verification_20261113.json), [record API 12/11](../reference/project_verification_20261112.json) và [checklist demo](PRODUCT_ACCEPTANCE_CHECKLIST_VI.md).
 - [Đối chiếu 7 bước Giai đoạn 11](../reference/STAGE11_EDUCATIONAL_COMPLETION_MATRIX_20261029.md), [sổ 7 gate](../reference/stage11_acceptance_gate_status_20261029.csv), [lộ trình](../LO_TRINH_THUC_HIEN_DU_AN_AI.md).

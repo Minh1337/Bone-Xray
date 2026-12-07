@@ -1,0 +1,2093 @@
+{
+  "created_at_utc": "2026-12-07T14:38:51.757795+00:00",
+  "scope": "in_source_metadata_leakage_diagnostic_and_baseline_not_external_validation",
+  "answer_ready": false,
+  "independent_of_checkpoint_training": false,
+  "inputs": {
+    "manifest": "data/external_datasets/BTXRD/reference/manifest.csv",
+    "manifest_sha256": "e36be2de308e240c28c38e378416bbf789d6e251665ac66cc46dd62dbf19fe64",
+    "checkpoint_sha256": "2965de75f9e8105301fda7faf21a0c091be8ea99908cff6dc59b331ff07db830",
+    "script_sha256": "b02d0b91e9e972ac944df3dab3b25242202e439b8235a9227308071870407e54"
+  },
+  "schema_leakage_audit": {
+    "labeled_rows": 3745,
+    "no_tumor_vs_tumor_rule": {
+      "rule": "sum(14 specific bone/joint columns) == 0 => no-tumor",
+      "no_tumor_total": 1879,
+      "no_tumor_matching_rule": 1879,
+      "no_tumor_rate": 1.0,
+      "tumor_total": 1866,
+      "tumor_with_ge1_specific_site": 1866,
+      "tumor_rate": 1.0,
+      "perfect_binary_separation": true
+    },
+    "synovial_osteochondroma_joint_shortcut": {
+      "class_total": 50,
+      "with_joint_flag": 48,
+      "recall_of_joint_flag": 0.96,
+      "all_rows_with_joint_flag": 60,
+      "precision_of_joint_flag": 0.8,
+      "with_joint_only_no_bone": 46,
+      "all_rows_with_joint_only_no_bone": 54,
+      "precision_of_joint_only_rule": 0.8519
+    },
+    "multiple_osteochondromas_multibone_shortcut": {
+      "class_total": 263,
+      "with_ge2_bones": 168,
+      "recall_of_ge2_bones": 0.6388,
+      "all_rows_with_ge2_bones": 182,
+      "precision_of_ge2_bones": 0.9231
+    },
+    "per_class_site_patterns": {
+      "no-tumor": {
+        "count": 1879,
+        "zero_specific_bone_and_joint": 1879,
+        "has_joint_flag": 0,
+        "single_bone_no_joint": 0,
+        "multi_bone_ge_2": 0
+      },
+      "osteochondroma": {
+        "count": 753,
+        "zero_specific_bone_and_joint": 0,
+        "has_joint_flag": 5,
+        "single_bone_no_joint": 740,
+        "multi_bone_ge_2": 8
+      },
+      "multiple osteochondromas": {
+        "count": 263,
+        "zero_specific_bone_and_joint": 0,
+        "has_joint_flag": 4,
+        "single_bone_no_joint": 91,
+        "multi_bone_ge_2": 168
+      },
+      "simple bone cyst": {
+        "count": 206,
+        "zero_specific_bone_and_joint": 0,
+        "has_joint_flag": 0,
+        "single_bone_no_joint": 206,
+        "multi_bone_ge_2": 0
+      },
+      "giant cell tumor": {
+        "count": 93,
+        "zero_specific_bone_and_joint": 0,
+        "has_joint_flag": 1,
+        "single_bone_no_joint": 92,
+        "multi_bone_ge_2": 0
+      },
+      "osteofibroma": {
+        "count": 44,
+        "zero_specific_bone_and_joint": 0,
+        "has_joint_flag": 0,
+        "single_bone_no_joint": 44,
+        "multi_bone_ge_2": 0
+      },
+      "synovial osteochondroma": {
+        "count": 50,
+        "zero_specific_bone_and_joint": 0,
+        "has_joint_flag": 48,
+        "single_bone_no_joint": 2,
+        "multi_bone_ge_2": 0
+      },
+      "other bt": {
+        "count": 115,
+        "zero_specific_bone_and_joint": 0,
+        "has_joint_flag": 0,
+        "single_bone_no_joint": 114,
+        "multi_bone_ge_2": 1
+      },
+      "osteosarcoma": {
+        "count": 297,
+        "zero_specific_bone_and_joint": 0,
+        "has_joint_flag": 2,
+        "single_bone_no_joint": 292,
+        "multi_bone_ge_2": 3
+      },
+      "other mt": {
+        "count": 45,
+        "zero_specific_bone_and_joint": 0,
+        "has_joint_flag": 0,
+        "single_bone_no_joint": 43,
+        "multi_bone_ge_2": 2
+      }
+    }
+  },
+  "metadata_only_grouped_cv_baselines": {
+    "full_22_metadata_with_tumor_locations": {
+      "feature_count": 22,
+      "features": [
+        "age",
+        "gender",
+        "hand",
+        "ulna",
+        "radius",
+        "humerus",
+        "foot",
+        "tibia",
+        "fibula",
+        "femur",
+        "hip bone",
+        "ankle-joint",
+        "knee-joint",
+        "hip-joint",
+        "elbow-joint",
+        "shoulder-joint",
+        "upper limb",
+        "lower limb",
+        "pelvis",
+        "frontal",
+        "lateral",
+        "oblique"
+      ],
+      "models": {
+        "random_forest": {
+          "sample_count": 3745,
+          "top1_accuracy": 0.7741,
+          "top3_accuracy": 0.9015,
+          "macro_f1": 0.4945,
+          "weighted_f1": 0.771,
+          "per_class": {
+            "no-tumor": {
+              "support": 1879,
+              "tp": 1879,
+              "fp": 15,
+              "fn": 0,
+              "precision": 0.9921,
+              "recall": 1.0,
+              "f1": 0.996
+            },
+            "osteochondroma": {
+              "support": 753,
+              "tp": 521,
+              "fp": 268,
+              "fn": 232,
+              "precision": 0.6603,
+              "recall": 0.6919,
+              "f1": 0.6757
+            },
+            "multiple osteochondromas": {
+              "support": 263,
+              "tp": 195,
+              "fp": 67,
+              "fn": 68,
+              "precision": 0.7443,
+              "recall": 0.7414,
+              "f1": 0.7429
+            },
+            "simple bone cyst": {
+              "support": 206,
+              "tp": 87,
+              "fp": 140,
+              "fn": 119,
+              "precision": 0.3833,
+              "recall": 0.4223,
+              "f1": 0.4018
+            },
+            "giant cell tumor": {
+              "support": 93,
+              "tp": 19,
+              "fp": 61,
+              "fn": 74,
+              "precision": 0.2375,
+              "recall": 0.2043,
+              "f1": 0.2197
+            },
+            "osteofibroma": {
+              "support": 44,
+              "tp": 17,
+              "fp": 30,
+              "fn": 27,
+              "precision": 0.3617,
+              "recall": 0.3864,
+              "f1": 0.3736
+            },
+            "synovial osteochondroma": {
+              "support": 50,
+              "tp": 38,
+              "fp": 0,
+              "fn": 12,
+              "precision": 1.0,
+              "recall": 0.76,
+              "f1": 0.8636
+            },
+            "other bt": {
+              "support": 115,
+              "tp": 18,
+              "fp": 77,
+              "fn": 97,
+              "precision": 0.1895,
+              "recall": 0.1565,
+              "f1": 0.1714
+            },
+            "osteosarcoma": {
+              "support": 297,
+              "tp": 122,
+              "fp": 158,
+              "fn": 175,
+              "precision": 0.4357,
+              "recall": 0.4108,
+              "f1": 0.4229
+            },
+            "other mt": {
+              "support": 45,
+              "tp": 3,
+              "fp": 30,
+              "fn": 42,
+              "precision": 0.0909,
+              "recall": 0.0667,
+              "f1": 0.0769
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "no-tumor",
+              "osteochondroma",
+              "multiple osteochondromas",
+              "simple bone cyst",
+              "giant cell tumor",
+              "osteofibroma",
+              "synovial osteochondroma",
+              "other bt",
+              "osteosarcoma",
+              "other mt"
+            ],
+            "matrix_rows_true_cols_pred": [
+              [
+                1879,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                3,
+                521,
+                23,
+                56,
+                19,
+                13,
+                0,
+                30,
+                75,
+                13
+              ],
+              [
+                2,
+                26,
+                195,
+                13,
+                5,
+                1,
+                0,
+                5,
+                14,
+                2
+              ],
+              [
+                0,
+                44,
+                10,
+                87,
+                10,
+                4,
+                0,
+                19,
+                28,
+                4
+              ],
+              [
+                0,
+                34,
+                9,
+                10,
+                19,
+                0,
+                0,
+                10,
+                10,
+                1
+              ],
+              [
+                0,
+                18,
+                1,
+                5,
+                0,
+                17,
+                0,
+                0,
+                3,
+                0
+              ],
+              [
+                8,
+                1,
+                0,
+                1,
+                0,
+                0,
+                38,
+                0,
+                2,
+                0
+              ],
+              [
+                1,
+                40,
+                5,
+                18,
+                11,
+                2,
+                0,
+                18,
+                17,
+                3
+              ],
+              [
+                0,
+                89,
+                15,
+                32,
+                14,
+                8,
+                0,
+                10,
+                122,
+                7
+              ],
+              [
+                1,
+                16,
+                4,
+                5,
+                2,
+                2,
+                0,
+                3,
+                9,
+                3
+              ]
+            ]
+          },
+          "tumor_only_summary": {
+            "tumor_sample_count": 1866,
+            "tumor_top1_accuracy": 0.5466,
+            "tumor_9class_macro_f1": 0.4387
+          }
+        },
+        "logistic_regression_balanced": {
+          "sample_count": 3745,
+          "top1_accuracy": 0.6993,
+          "top3_accuracy": 0.8336,
+          "macro_f1": 0.4458,
+          "weighted_f1": 0.7161,
+          "per_class": {
+            "no-tumor": {
+              "support": 1879,
+              "tp": 1879,
+              "fp": 6,
+              "fn": 0,
+              "precision": 0.9968,
+              "recall": 1.0,
+              "f1": 0.9984
+            },
+            "osteochondroma": {
+              "support": 753,
+              "tp": 218,
+              "fp": 51,
+              "fn": 535,
+              "precision": 0.8104,
+              "recall": 0.2895,
+              "f1": 0.4266
+            },
+            "multiple osteochondromas": {
+              "support": 263,
+              "tp": 179,
+              "fp": 31,
+              "fn": 84,
+              "precision": 0.8524,
+              "recall": 0.6806,
+              "f1": 0.7569
+            },
+            "simple bone cyst": {
+              "support": 206,
+              "tp": 106,
+              "fp": 182,
+              "fn": 100,
+              "precision": 0.3681,
+              "recall": 0.5146,
+              "f1": 0.4291
+            },
+            "giant cell tumor": {
+              "support": 93,
+              "tp": 23,
+              "fp": 149,
+              "fn": 70,
+              "precision": 0.1337,
+              "recall": 0.2473,
+              "f1": 0.1736
+            },
+            "osteofibroma": {
+              "support": 44,
+              "tp": 26,
+              "fp": 271,
+              "fn": 18,
+              "precision": 0.0875,
+              "recall": 0.5909,
+              "f1": 0.1525
+            },
+            "synovial osteochondroma": {
+              "support": 50,
+              "tp": 46,
+              "fp": 0,
+              "fn": 4,
+              "precision": 1.0,
+              "recall": 0.92,
+              "f1": 0.9583
+            },
+            "other bt": {
+              "support": 115,
+              "tp": 9,
+              "fp": 89,
+              "fn": 106,
+              "precision": 0.0918,
+              "recall": 0.0783,
+              "f1": 0.0845
+            },
+            "osteosarcoma": {
+              "support": 297,
+              "tp": 125,
+              "fp": 240,
+              "fn": 172,
+              "precision": 0.3425,
+              "recall": 0.4209,
+              "f1": 0.3776
+            },
+            "other mt": {
+              "support": 45,
+              "tp": 8,
+              "fp": 107,
+              "fn": 37,
+              "precision": 0.0696,
+              "recall": 0.1778,
+              "f1": 0.1
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "no-tumor",
+              "osteochondroma",
+              "multiple osteochondromas",
+              "simple bone cyst",
+              "giant cell tumor",
+              "osteofibroma",
+              "synovial osteochondroma",
+              "other bt",
+              "osteosarcoma",
+              "other mt"
+            ],
+            "matrix_rows_true_cols_pred": [
+              [
+                1879,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                3,
+                218,
+                9,
+                75,
+                74,
+                165,
+                0,
+                40,
+                131,
+                38
+              ],
+              [
+                0,
+                2,
+                179,
+                22,
+                10,
+                19,
+                0,
+                2,
+                22,
+                7
+              ],
+              [
+                0,
+                8,
+                3,
+                106,
+                18,
+                17,
+                0,
+                14,
+                26,
+                14
+              ],
+              [
+                1,
+                11,
+                4,
+                12,
+                23,
+                8,
+                0,
+                8,
+                23,
+                3
+              ],
+              [
+                0,
+                3,
+                1,
+                5,
+                1,
+                26,
+                0,
+                2,
+                4,
+                2
+              ],
+              [
+                2,
+                0,
+                0,
+                2,
+                0,
+                0,
+                46,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                5,
+                3,
+                20,
+                18,
+                18,
+                0,
+                9,
+                30,
+                12
+              ],
+              [
+                0,
+                18,
+                9,
+                37,
+                22,
+                34,
+                0,
+                21,
+                125,
+                31
+              ],
+              [
+                0,
+                4,
+                2,
+                9,
+                6,
+                10,
+                0,
+                2,
+                4,
+                8
+              ]
+            ]
+          },
+          "tumor_only_summary": {
+            "tumor_sample_count": 1866,
+            "tumor_top1_accuracy": 0.3966,
+            "tumor_9class_macro_f1": 0.3843
+          }
+        }
+      }
+    },
+    "leak_free_8_metadata_no_tumor_locations": {
+      "feature_count": 8,
+      "features": [
+        "age",
+        "gender",
+        "upper limb",
+        "lower limb",
+        "pelvis",
+        "frontal",
+        "lateral",
+        "oblique"
+      ],
+      "models": {
+        "random_forest": {
+          "sample_count": 3745,
+          "top1_accuracy": 0.4838,
+          "top3_accuracy": 0.7858,
+          "macro_f1": 0.2473,
+          "weighted_f1": 0.4584,
+          "per_class": {
+            "no-tumor": {
+              "support": 1879,
+              "tp": 1353,
+              "fp": 933,
+              "fn": 526,
+              "precision": 0.5919,
+              "recall": 0.7201,
+              "f1": 0.6497
+            },
+            "osteochondroma": {
+              "support": 753,
+              "tp": 256,
+              "fp": 458,
+              "fn": 497,
+              "precision": 0.3585,
+              "recall": 0.34,
+              "f1": 0.349
+            },
+            "multiple osteochondromas": {
+              "support": 263,
+              "tp": 76,
+              "fp": 161,
+              "fn": 187,
+              "precision": 0.3207,
+              "recall": 0.289,
+              "f1": 0.304
+            },
+            "simple bone cyst": {
+              "support": 206,
+              "tp": 31,
+              "fp": 98,
+              "fn": 175,
+              "precision": 0.2403,
+              "recall": 0.1505,
+              "f1": 0.1851
+            },
+            "giant cell tumor": {
+              "support": 93,
+              "tp": 3,
+              "fp": 29,
+              "fn": 90,
+              "precision": 0.0938,
+              "recall": 0.0323,
+              "f1": 0.048
+            },
+            "osteofibroma": {
+              "support": 44,
+              "tp": 8,
+              "fp": 16,
+              "fn": 36,
+              "precision": 0.3333,
+              "recall": 0.1818,
+              "f1": 0.2353
+            },
+            "synovial osteochondroma": {
+              "support": 50,
+              "tp": 10,
+              "fp": 16,
+              "fn": 40,
+              "precision": 0.3846,
+              "recall": 0.2,
+              "f1": 0.2632
+            },
+            "other bt": {
+              "support": 115,
+              "tp": 6,
+              "fp": 36,
+              "fn": 109,
+              "precision": 0.1429,
+              "recall": 0.0522,
+              "f1": 0.0764
+            },
+            "osteosarcoma": {
+              "support": 297,
+              "tp": 65,
+              "fp": 166,
+              "fn": 232,
+              "precision": 0.2814,
+              "recall": 0.2189,
+              "f1": 0.2462
+            },
+            "other mt": {
+              "support": 45,
+              "tp": 4,
+              "fp": 20,
+              "fn": 41,
+              "precision": 0.1667,
+              "recall": 0.0889,
+              "f1": 0.1159
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "no-tumor",
+              "osteochondroma",
+              "multiple osteochondromas",
+              "simple bone cyst",
+              "giant cell tumor",
+              "osteofibroma",
+              "synovial osteochondroma",
+              "other bt",
+              "osteosarcoma",
+              "other mt"
+            ],
+            "matrix_rows_true_cols_pred": [
+              [
+                1353,
+                275,
+                55,
+                54,
+                18,
+                7,
+                9,
+                21,
+                78,
+                9
+              ],
+              [
+                387,
+                256,
+                40,
+                16,
+                7,
+                1,
+                6,
+                3,
+                31,
+                6
+              ],
+              [
+                92,
+                47,
+                76,
+                14,
+                1,
+                2,
+                0,
+                4,
+                25,
+                2
+              ],
+              [
+                106,
+                33,
+                14,
+                31,
+                1,
+                2,
+                0,
+                2,
+                15,
+                2
+              ],
+              [
+                66,
+                11,
+                9,
+                1,
+                3,
+                0,
+                0,
+                1,
+                2,
+                0
+              ],
+              [
+                22,
+                7,
+                1,
+                0,
+                0,
+                8,
+                0,
+                1,
+                5,
+                0
+              ],
+              [
+                26,
+                9,
+                1,
+                1,
+                0,
+                0,
+                10,
+                1,
+                2,
+                0
+              ],
+              [
+                83,
+                8,
+                9,
+                2,
+                1,
+                0,
+                1,
+                6,
+                5,
+                0
+              ],
+              [
+                128,
+                58,
+                29,
+                9,
+                1,
+                3,
+                0,
+                3,
+                65,
+                1
+              ],
+              [
+                23,
+                10,
+                3,
+                1,
+                0,
+                1,
+                0,
+                0,
+                3,
+                4
+              ]
+            ]
+          },
+          "tumor_only_summary": {
+            "tumor_sample_count": 1866,
+            "tumor_top1_accuracy": 0.246,
+            "tumor_9class_macro_f1": 0.2026
+          }
+        },
+        "logistic_regression_balanced": {
+          "sample_count": 3745,
+          "top1_accuracy": 0.1522,
+          "top3_accuracy": 0.4844,
+          "macro_f1": 0.1102,
+          "weighted_f1": 0.1828,
+          "per_class": {
+            "no-tumor": {
+              "support": 1879,
+              "tp": 241,
+              "fp": 95,
+              "fn": 1638,
+              "precision": 0.7173,
+              "recall": 0.1283,
+              "f1": 0.2176
+            },
+            "osteochondroma": {
+              "support": 753,
+              "tp": 127,
+              "fp": 332,
+              "fn": 626,
+              "precision": 0.2767,
+              "recall": 0.1687,
+              "f1": 0.2096
+            },
+            "multiple osteochondromas": {
+              "support": 263,
+              "tp": 56,
+              "fp": 286,
+              "fn": 207,
+              "precision": 0.1637,
+              "recall": 0.2129,
+              "f1": 0.1851
+            },
+            "simple bone cyst": {
+              "support": 206,
+              "tp": 73,
+              "fp": 427,
+              "fn": 133,
+              "precision": 0.146,
+              "recall": 0.3544,
+              "f1": 0.2068
+            },
+            "giant cell tumor": {
+              "support": 93,
+              "tp": 4,
+              "fp": 193,
+              "fn": 89,
+              "precision": 0.0203,
+              "recall": 0.043,
+              "f1": 0.0276
+            },
+            "osteofibroma": {
+              "support": 44,
+              "tp": 22,
+              "fp": 709,
+              "fn": 22,
+              "precision": 0.0301,
+              "recall": 0.5,
+              "f1": 0.0568
+            },
+            "synovial osteochondroma": {
+              "support": 50,
+              "tp": 28,
+              "fp": 742,
+              "fn": 22,
+              "precision": 0.0364,
+              "recall": 0.56,
+              "f1": 0.0683
+            },
+            "other bt": {
+              "support": 115,
+              "tp": 3,
+              "fp": 104,
+              "fn": 112,
+              "precision": 0.028,
+              "recall": 0.0261,
+              "f1": 0.027
+            },
+            "osteosarcoma": {
+              "support": 297,
+              "tp": 8,
+              "fp": 78,
+              "fn": 289,
+              "precision": 0.093,
+              "recall": 0.0269,
+              "f1": 0.0418
+            },
+            "other mt": {
+              "support": 45,
+              "tp": 8,
+              "fp": 209,
+              "fn": 37,
+              "precision": 0.0369,
+              "recall": 0.1778,
+              "f1": 0.0611
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "no-tumor",
+              "osteochondroma",
+              "multiple osteochondromas",
+              "simple bone cyst",
+              "giant cell tumor",
+              "osteofibroma",
+              "synovial osteochondroma",
+              "other bt",
+              "osteosarcoma",
+              "other mt"
+            ],
+            "matrix_rows_true_cols_pred": [
+              [
+                241,
+                239,
+                109,
+                245,
+                138,
+                238,
+                441,
+                63,
+                49,
+                116
+              ],
+              [
+                46,
+                127,
+                68,
+                55,
+                23,
+                195,
+                181,
+                18,
+                18,
+                22
+              ],
+              [
+                4,
+                21,
+                56,
+                47,
+                6,
+                101,
+                13,
+                2,
+                4,
+                9
+              ],
+              [
+                11,
+                11,
+                20,
+                73,
+                7,
+                38,
+                25,
+                5,
+                1,
+                15
+              ],
+              [
+                8,
+                9,
+                11,
+                20,
+                4,
+                11,
+                15,
+                4,
+                2,
+                9
+              ],
+              [
+                1,
+                1,
+                11,
+                3,
+                1,
+                22,
+                4,
+                1,
+                0,
+                0
+              ],
+              [
+                4,
+                7,
+                0,
+                3,
+                1,
+                1,
+                28,
+                2,
+                1,
+                3
+              ],
+              [
+                9,
+                14,
+                7,
+                10,
+                7,
+                32,
+                19,
+                3,
+                2,
+                12
+              ],
+              [
+                12,
+                23,
+                56,
+                34,
+                10,
+                84,
+                40,
+                7,
+                8,
+                23
+              ],
+              [
+                0,
+                7,
+                4,
+                10,
+                0,
+                9,
+                4,
+                2,
+                1,
+                8
+              ]
+            ]
+          },
+          "tumor_only_summary": {
+            "tumor_sample_count": 1866,
+            "tumor_top1_accuracy": 0.1763,
+            "tumor_9class_macro_f1": 0.0982
+          }
+        }
+      }
+    }
+  },
+  "checkpoint_counterfactual_probes": {
+    "device": "cuda",
+    "sample_size": 250,
+    "per_class": 25,
+    "seed": 20261031,
+    "tumor_images_flipped_to_no_tumor_when_14_bone_joint_cols_zeroed": {
+      "flipped_count": 225,
+      "tumor_total": 225,
+      "flip_rate": 1.0
+    },
+    "conditions": {
+      "real_image_true_metadata": {
+        "sample_count": 250,
+        "top1_accuracy": 0.776,
+        "top3_accuracy": 0.94,
+        "macro_f1": 0.7759,
+        "weighted_f1": 0.7759,
+        "per_class": {
+          "no-tumor": {
+            "support": 25,
+            "tp": 25,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "osteochondroma": {
+            "support": 25,
+            "tp": 24,
+            "fp": 24,
+            "fn": 1,
+            "precision": 0.5,
+            "recall": 0.96,
+            "f1": 0.6575
+          },
+          "multiple osteochondromas": {
+            "support": 25,
+            "tp": 24,
+            "fp": 3,
+            "fn": 1,
+            "precision": 0.8889,
+            "recall": 0.96,
+            "f1": 0.9231
+          },
+          "simple bone cyst": {
+            "support": 25,
+            "tp": 21,
+            "fp": 8,
+            "fn": 4,
+            "precision": 0.7241,
+            "recall": 0.84,
+            "f1": 0.7778
+          },
+          "giant cell tumor": {
+            "support": 25,
+            "tp": 17,
+            "fp": 3,
+            "fn": 8,
+            "precision": 0.85,
+            "recall": 0.68,
+            "f1": 0.7556
+          },
+          "osteofibroma": {
+            "support": 25,
+            "tp": 12,
+            "fp": 2,
+            "fn": 13,
+            "precision": 0.8571,
+            "recall": 0.48,
+            "f1": 0.6154
+          },
+          "synovial osteochondroma": {
+            "support": 25,
+            "tp": 23,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.92,
+            "f1": 0.9583
+          },
+          "other bt": {
+            "support": 25,
+            "tp": 13,
+            "fp": 9,
+            "fn": 12,
+            "precision": 0.5909,
+            "recall": 0.52,
+            "f1": 0.5532
+          },
+          "osteosarcoma": {
+            "support": 25,
+            "tp": 20,
+            "fp": 2,
+            "fn": 5,
+            "precision": 0.9091,
+            "recall": 0.8,
+            "f1": 0.8511
+          },
+          "other mt": {
+            "support": 25,
+            "tp": 15,
+            "fp": 5,
+            "fn": 10,
+            "precision": 0.75,
+            "recall": 0.6,
+            "f1": 0.6667
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "no-tumor",
+            "osteochondroma",
+            "multiple osteochondromas",
+            "simple bone cyst",
+            "giant cell tumor",
+            "osteofibroma",
+            "synovial osteochondroma",
+            "other bt",
+            "osteosarcoma",
+            "other mt"
+          ],
+          "matrix_rows_true_cols_pred": [
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              24,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              24,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              21,
+              0,
+              0,
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              0,
+              1,
+              17,
+              1,
+              0,
+              1,
+              2,
+              2
+            ],
+            [
+              0,
+              7,
+              0,
+              2,
+              0,
+              12,
+              0,
+              3,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              23,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              9,
+              0,
+              2,
+              1,
+              0,
+              0,
+              13,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0,
+              2,
+              20,
+              0
+            ],
+            [
+              0,
+              3,
+              3,
+              1,
+              0,
+              1,
+              0,
+              2,
+              0,
+              15
+            ]
+          ]
+        },
+        "tumor_only_summary": {
+          "tumor_sample_count": 225,
+          "tumor_top1_accuracy": 0.7511,
+          "tumor_9class_macro_f1": 0.751
+        }
+      },
+      "black_image_true_metadata": {
+        "sample_count": 250,
+        "top1_accuracy": 0.38,
+        "top3_accuracy": 0.588,
+        "macro_f1": 0.3318,
+        "weighted_f1": 0.3318,
+        "per_class": {
+          "no-tumor": {
+            "support": 25,
+            "tp": 25,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "osteochondroma": {
+            "support": 25,
+            "tp": 24,
+            "fp": 143,
+            "fn": 1,
+            "precision": 0.1437,
+            "recall": 0.96,
+            "f1": 0.25
+          },
+          "multiple osteochondromas": {
+            "support": 25,
+            "tp": 14,
+            "fp": 0,
+            "fn": 11,
+            "precision": 1.0,
+            "recall": 0.56,
+            "f1": 0.7179
+          },
+          "simple bone cyst": {
+            "support": 25,
+            "tp": 9,
+            "fp": 12,
+            "fn": 16,
+            "precision": 0.4286,
+            "recall": 0.36,
+            "f1": 0.3913
+          },
+          "giant cell tumor": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "osteofibroma": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "synovial osteochondroma": {
+            "support": 25,
+            "tp": 23,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.92,
+            "f1": 0.9583
+          },
+          "other bt": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "osteosarcoma": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "other mt": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "no-tumor",
+            "osteochondroma",
+            "multiple osteochondromas",
+            "simple bone cyst",
+            "giant cell tumor",
+            "osteofibroma",
+            "synovial osteochondroma",
+            "other bt",
+            "osteosarcoma",
+            "other mt"
+          ],
+          "matrix_rows_true_cols_pred": [
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              24,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              10,
+              14,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              16,
+              0,
+              9,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              24,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              23,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              23,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              24,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              21,
+              0,
+              4,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "tumor_only_summary": {
+          "tumor_sample_count": 225,
+          "tumor_top1_accuracy": 0.3111,
+          "tumor_9class_macro_f1": 0.2575
+        }
+      },
+      "noise_image_true_metadata": {
+        "sample_count": 250,
+        "top1_accuracy": 0.368,
+        "top3_accuracy": 0.652,
+        "macro_f1": 0.3228,
+        "weighted_f1": 0.3228,
+        "per_class": {
+          "no-tumor": {
+            "support": 25,
+            "tp": 25,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "osteochondroma": {
+            "support": 25,
+            "tp": 25,
+            "fp": 156,
+            "fn": 0,
+            "precision": 0.1381,
+            "recall": 1.0,
+            "f1": 0.2427
+          },
+          "multiple osteochondromas": {
+            "support": 25,
+            "tp": 15,
+            "fp": 0,
+            "fn": 10,
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75
+          },
+          "simple bone cyst": {
+            "support": 25,
+            "tp": 3,
+            "fp": 2,
+            "fn": 22,
+            "precision": 0.6,
+            "recall": 0.12,
+            "f1": 0.2
+          },
+          "giant cell tumor": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "osteofibroma": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "synovial osteochondroma": {
+            "support": 25,
+            "tp": 23,
+            "fp": 0,
+            "fn": 2,
+            "precision": 1.0,
+            "recall": 0.92,
+            "f1": 0.9583
+          },
+          "other bt": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "osteosarcoma": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "other mt": {
+            "support": 25,
+            "tp": 1,
+            "fp": 0,
+            "fn": 24,
+            "precision": 1.0,
+            "recall": 0.04,
+            "f1": 0.0769
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "no-tumor",
+            "osteochondroma",
+            "multiple osteochondromas",
+            "simple bone cyst",
+            "giant cell tumor",
+            "osteofibroma",
+            "synovial osteochondroma",
+            "other bt",
+            "osteosarcoma",
+            "other mt"
+          ],
+          "matrix_rows_true_cols_pred": [
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              10,
+              15,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              22,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              23,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              24,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              23,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        "tumor_only_summary": {
+          "tumor_sample_count": 225,
+          "tumor_top1_accuracy": 0.2978,
+          "tumor_9class_macro_f1": 0.2475
+        }
+      },
+      "real_image_tumor_locations_zeroed": {
+        "sample_count": 250,
+        "top1_accuracy": 0.1,
+        "top3_accuracy": 0.304,
+        "macro_f1": 0.0182,
+        "weighted_f1": 0.0182,
+        "per_class": {
+          "no-tumor": {
+            "support": 25,
+            "tp": 25,
+            "fp": 225,
+            "fn": 0,
+            "precision": 0.1,
+            "recall": 1.0,
+            "f1": 0.1818
+          },
+          "osteochondroma": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "multiple osteochondromas": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "simple bone cyst": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "giant cell tumor": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "osteofibroma": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "synovial osteochondroma": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "other bt": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "osteosarcoma": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "other mt": {
+            "support": 25,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "no-tumor",
+            "osteochondroma",
+            "multiple osteochondromas",
+            "simple bone cyst",
+            "giant cell tumor",
+            "osteofibroma",
+            "synovial osteochondroma",
+            "other bt",
+            "osteosarcoma",
+            "other mt"
+          ],
+          "matrix_rows_true_cols_pred": [
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              25,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "tumor_only_summary": {
+          "tumor_sample_count": 225,
+          "tumor_top1_accuracy": 0.0,
+          "tumor_9class_macro_f1": 0.0
+        }
+      }
+    }
+  }
+}
