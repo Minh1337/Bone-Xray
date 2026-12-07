@@ -5,6 +5,18 @@ META_COLS = ['age', 'gender', 'hand', 'ulna', 'radius', 'humerus', 'foot',
              'tibia', 'fibula', 'femur', 'hip bone', 'ankle-joint', 'knee-joint',
              'hip-joint', 'elbow-joint', 'shoulder-joint', 'upper limb',
              'lower limb', 'pelvis', 'frontal', 'lateral', 'oblique']
+SITE_FIELDS = ('hand', 'ulna', 'radius', 'humerus', 'foot', 'tibia', 'fibula', 'femur',
+               'hip bone', 'ankle-joint', 'knee-joint', 'hip-joint', 'elbow-joint',
+               'shoulder-joint', 'upper limb', 'lower limb', 'pelvis')
+VIEW_FIELDS = ('frontal', 'lateral', 'oblique')
+
+
+def check_anatomical_metadata(meta):
+    """Require >=1 anatomical site and exactly one radiographic view (observed across all 3,746 BTXRD rows)."""
+    if not any(meta.get(key) == 1 for key in SITE_FIELDS):
+        raise ValueError('Chọn ít nhất một vị trí xương/khớp/chi của ảnh; không để trống.')
+    if sum(meta.get(key) == 1 for key in VIEW_FIELDS) != 1:
+        raise ValueError('Chọn đúng một tư thế chụp: frontal, lateral hoặc oblique.')
 
 def validate_case(case, base):
     if not isinstance(case, dict):

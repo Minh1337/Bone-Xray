@@ -9,6 +9,7 @@ import json
 import logging
 import os
 import re
+import warnings
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
@@ -26,9 +27,9 @@ from dotenv import load_dotenv
 from rag import case_context as cases
 from rag import chat_history
 from rag import retrieval
-from rag.policy import assess
+from rag.policy import assess, is_prompt_injection_request
 from rag.conversation import needs_context, plan_turn
-from rag.generation import (DraftError, DraftSettings, RETRIEVAL_TIMEOUT_SECONDS,
+from rag.generation import (DraftError, DraftSettings, GeminiModelPool, RETRIEVAL_TIMEOUT_SECONDS,
                             generate_answer, generate_image_answer)
 
 
@@ -125,6 +126,7 @@ def create_app(retrieve_fn=None, predictor_loader=None):
 
     predictor_loader = predictor_loader or default_predictor_loader
     store = cases.CaseStore()
+    model_pool = GeminiModelPool()
     model_guard = Lock()
     model_state = {"predictor": None, "info": None}
 
@@ -207,13 +209,15 @@ def create_app(retrieve_fn=None, predictor_loader=None):
         try:
             settings = DraftSettings.from_env(require_key=False)
             data = {"provider": settings.provider, "provider_label": settings.label,
-                    "model": settings.model, "configured": bool(settings.api_key),
-                    "paid_fallback_model": settings.paid_fallback_model,
-                    "free_fallback_after_seconds": settings.free_fallback_after_seconds}
+                    "model": settings.model, "vision_model": settings.vision_model,
+                    "model_strategy": settings.model_strategy,
+                    "model_pool": list(settings.model_pool) if settings.provider == "gemini" and settings.model_strategy in {"random", "priority"} else [],
+                    "service_tier": settings.service_tier if settings.provider == "gemini" else None,
+                    "configured": bool(settings.api_key)}
         except DraftError:
-            data = {"provider": None, "provider_label": "AI", "model": None, "configured": False}
-        data["groq_fallback_enabled"] = os.getenv("GROQ_FALLBACK_ENABLED", "false").strip().lower() == "true"
-        data["groq_fallback_configured"] = bool(os.getenv("GROQ_API_KEY", "").strip())
+            data = {"provider": None, "provider_label": "AI", "model": None,
+                    "vision_model": None, "model_strategy": None, "model_pool": [],
+                    "service_tier": None, "configured": False}
         data["case_analysis"] = True
         return JSONResponse(data, headers=NO_STORE)
 
@@ -364,7 +368,7 @@ def create_app(retrieve_fn=None, predictor_loader=None):
             return JSONResponse(fallback, headers=NO_STORE)
         try:
             settings = DraftSettings.from_env()
-            answer = await cases.explain_case(record, passages, settings)
+            answer = await model_pool.turn(settings)(lambda chosen: cases.explain_case(record, passages, chosen))
         except DraftError as exc:
             LOG.warning("Case explanation draft unavailable: %s", exc.code)
             return JSONResponse({**fallback, "draft_error": str(exc)}, headers=NO_STORE)
@@ -387,12 +391,23 @@ def create_app(retrieve_fn=None, predictor_loader=None):
             if passages:
                 response["answer"] = f"Tìm thấy {len(passages)} đoạn trong kho. Mở từng nguồn để đọc nội dung."
             return JSONResponse(response, headers=NO_STORE)
+        if is_prompt_injection_request(question):
+            return JSONResponse({"status": "out_of_scope", "reason": "instruction_override",
+                                 "answer_ready": False, "passages": []}, headers=NO_STORE)
         case = None
         if body.case_id is not None:
             case = cases.llm_context(active_case(body.case_id))
         case_kwargs = {"case_context": case, "extra_instructions": cases.CASE_ADDENDUM} if case else {}
         normalized = re.sub(r"[^a-zA-ZÀ-ỹ0-9 ]", " ", question.casefold())
         normalized = " ".join(normalized.split())
+        if normalized in {"bạn có thể làm gì", "bạn có thể làm những gì", "bạn làm được gì",
+                          "bonescope có thể làm gì", "bonescope làm được gì", "what can you do"}:
+            return JSONResponse({
+                "status": "capabilities", "answer_ready": False, "passages": [],
+                "answer": "BoneScope có thể tra cứu tài liệu về u xương, giải thích các đoạn nguồn, "
+                          "mô tả ảnh học tập và chạy mô hình phân loại X-quang trên máy. Bạn có thể "
+                          "chọn \"Tra cứu cục bộ\" để đọc nguồn hoặc dùng chế độ AI để hỏi tiếp.",
+            }, headers=NO_STORE)
         greetings = {"xin chào", "chào", "chào bạn", "hello", "hi", "hey", "good morning", "good afternoon"}
         if normalized in greetings:
             return JSONResponse({"status": "greeting", "answer_ready": False,
@@ -409,6 +424,7 @@ def create_app(retrieve_fn=None, predictor_loader=None):
         except DraftError as exc:
             return JSONResponse({"detail": str(exc), "error_code": exc.code},
                                 status_code=exc.status_code, headers=NO_STORE)
+        call_model = model_pool.turn(settings)
         if body.mode == "auto" or needs_context(question, history):
             policy_status, reason = assess(question, retrieval.load_config())
             # Keep existing scope/evidence guards for image/case, dose, and
@@ -420,9 +436,9 @@ def create_app(retrieve_fn=None, predictor_loader=None):
                 return JSONResponse(blocked, headers=NO_STORE)
             if policy_status or needs_context(question, history):
                 try:
-                    plan = await plan_turn(question, history, settings,
-                                           force_search=body.mode == "documents" or policy_status is None,
-                                           **case_kwargs)
+                    plan = await call_model(lambda chosen: plan_turn(
+                        question, history, chosen,
+                        force_search=body.mode == "documents" or policy_status is None, **case_kwargs))
                 except DraftError as exc:
                     return JSONResponse({"detail": str(exc), "error_code": exc.code},
                                         status_code=exc.status_code, headers=NO_STORE)
@@ -449,7 +465,7 @@ def create_app(retrieve_fn=None, predictor_loader=None):
             if history:
                 draft_kwargs["history"] = history
             try:
-                answer = await generate_answer(question, passages, settings, **draft_kwargs)
+                answer = await call_model(lambda chosen: generate_answer(question, passages, chosen, **draft_kwargs))
             except DraftError as exc:
                 LOG.warning("%s draft failed: %s", settings.label, exc.code)
                 return JSONResponse({"detail": str(exc), "error_code": exc.code},
@@ -485,6 +501,11 @@ def create_app(retrieve_fn=None, predictor_loader=None):
         question = question.strip()[:1000]
         if not question:
             question = "Hãy mô tả ảnh và những gì có thể quan sát được."
+        if is_prompt_injection_request(question):
+            await file.close()
+            return JSONResponse({"status": "out_of_scope", "reason": "instruction_override",
+                                 "answer_ready": False, "detail": "Câu hỏi có yêu cầu ghi đè chỉ dẫn hoặc tiết lộ bí mật; ảnh chưa được gửi tới nhà cung cấp."},
+                                status_code=400, headers=NO_STORE)
         try:
             parsed_history = [ImageChatHistory.model_validate(item).model_dump()
                               for item in json.loads(history)]
@@ -501,15 +522,19 @@ def create_app(retrieve_fn=None, predictor_loader=None):
         if len(raw) > 10 * 1024 * 1024:
             raise HTTPException(413, "Ảnh vượt quá 10 MiB.")
         try:
-            with Image.open(io.BytesIO(raw)) as image:
-                if image.format not in {"JPEG", "PNG", "WEBP"}:
-                    raise HTTPException(415, "Luồng hỏi AI hỗ trợ JPEG, PNG hoặc WEBP.")
-                if image.width * image.height > 25_000_000 or getattr(image, "n_frames", 1) != 1:
-                    raise HTTPException(413, "Ảnh quá lớn hoặc có nhiều khung hình.")
-                image.verify()
-                mime_type = {"JPEG": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}[image.format]
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", Image.DecompressionBombWarning)
+                with Image.open(io.BytesIO(raw)) as image:
+                    if image.format not in {"JPEG", "PNG", "WEBP"}:
+                        raise HTTPException(415, "Luồng hỏi AI hỗ trợ JPEG, PNG hoặc WEBP.")
+                    if image.width * image.height > 25_000_000 or getattr(image, "n_frames", 1) != 1:
+                        raise HTTPException(413, "Ảnh quá lớn hoặc có nhiều khung hình.")
+                    image.verify()
+                    mime_type = {"JPEG": "image/jpeg", "PNG": "image/png", "WEBP": "image/webp"}[image.format]
         except HTTPException:
             raise
+        except (Image.DecompressionBombWarning, Image.DecompressionBombError):
+            raise HTTPException(413, "Ảnh vượt giới hạn kích thước giải nén cho phép.") from None
         except (OSError, ValueError, UnidentifiedImageError):
             raise HTTPException(415, "Tệp không phải ảnh hợp lệ hoặc bị hỏng.") from None
         try:
@@ -517,9 +542,8 @@ def create_app(retrieve_fn=None, predictor_loader=None):
             trusted_metadata = matched_image_metadata(raw)
             answer = None
             async with asyncio.timeout(85):
-                answer, vision_model = await generate_image_answer(
-                    question, raw, mime_type, settings, parsed_history,
-                    trusted_metadata=trusted_metadata)
+                answer, vision_model = await model_pool.turn(settings)(lambda chosen: generate_image_answer(
+                    question, raw, mime_type, chosen, parsed_history, trusted_metadata=trusted_metadata))
                 source_query = f"{question}\n{str(answer)}"[:2000]
                 source_lookup_status = "unavailable"
                 source_lookup_reason = None

@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from . import database as db
+from .xray_api import check_origin
 
 logger = logging.getLogger('uvicorn.error')
 router = APIRouter(tags=['cases'])
@@ -42,6 +43,7 @@ class CorrectionRequest(BaseModel):
 @router.post('/cases')
 def create_case(req: SaveCaseRequest, request: Request):
     """Save a completed prediction as a case."""
+    check_origin(request)
     try:
         with request.app.state.pending_lock:
             pending = request.app.state.pending_predictions.get(req.prediction_id)
@@ -79,8 +81,9 @@ def get_case(case_id: str):
 
 
 @router.delete('/cases/{case_id}')
-def delete_case(case_id: str):
+def delete_case(case_id: str, request: Request):
     """Delete a case and its comments/corrections."""
+    check_origin(request)
     if not db.delete_case(case_id):
         raise HTTPException(404, 'Case not found')
     return {'deleted': True}
@@ -91,7 +94,8 @@ def delete_case(case_id: str):
 # ---------------------------------------------------------------------------
 
 @router.post('/cases/{case_id}/comments')
-def add_comment(case_id: str, req: CommentRequest):
+def add_comment(case_id: str, req: CommentRequest, request: Request):
+    check_origin(request)
     try:
         return db.add_comment(case_id, req.content)
     except ValueError:
@@ -108,7 +112,8 @@ def list_comments(case_id: str):
 # ---------------------------------------------------------------------------
 
 @router.post('/cases/{case_id}/corrections')
-def add_correction(case_id: str, req: CorrectionRequest):
+def add_correction(case_id: str, req: CorrectionRequest, request: Request):
+    check_origin(request)
     try:
         return db.add_correction(case_id, req.corrected_label, req.reason)
     except ValueError as e:

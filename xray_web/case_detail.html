@@ -157,7 +157,7 @@
 
   async function loadCaseDetail() {
     try {
-      const res = await fetch(`/cases/${caseId}`);
+      const res = await fetch(`/cases/${encodeURIComponent(caseId)}`);
       if (!res.ok) throw new Error('Không tìm thấy ca ' + caseId);
       const c = await res.json();
 
@@ -246,7 +246,7 @@
     const reason = document.getElementById('corr-reason').value;
     if (!label) return;
     try {
-      const res = await fetch(`/cases/${caseId}/corrections`, {
+      const res = await fetch(`/cases/${encodeURIComponent(caseId)}/corrections`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ corrected_label: label, reason })
@@ -266,7 +266,7 @@
     const content = document.getElementById('comment-text').value.trim();
     if (!content) return;
     try {
-      const res = await fetch(`/cases/${caseId}/comments`, {
+      const res = await fetch(`/cases/${encodeURIComponent(caseId)}/comments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content })

@@ -106,8 +106,8 @@ def api_settings(monkeypatch):
     # Tests never use credentials from the developer's .env.
     monkeypatch.setenv("LLM_PROVIDER", "openrouter")
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-only-no-network")
-    monkeypatch.setenv("OPENROUTER_MODEL", "openrouter/free")
-    monkeypatch.setenv("OPENROUTER_REASONING_EFFORT", "none")
+    monkeypatch.setenv("OPENROUTER_MODEL", "google/gemini-2.5-flash-lite")
+    monkeypatch.setenv("OPENROUTER_VISION_MODEL", "google/gemini-2.5-flash-lite")
     monkeypatch.setenv("OPENROUTER_TIMEOUT_SECONDS", "35")
     monkeypatch.setenv("OPENROUTER_MAX_OUTPUT_TOKENS", "1600")
 
@@ -242,7 +242,7 @@ def test_local_lookup_returns_sources_without_provider_or_case_context(monkeypat
 
 
 def test_openrouter_success_preserves_sources_and_unverified_status(monkeypatch):
-    provider, model = "openrouter", "openrouter/free"
+    provider, model = "openrouter", "google/gemini-2.5-flash-lite"
     monkeypatch.setenv("LLM_PROVIDER", provider)
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-only-no-network")
 
@@ -292,6 +292,98 @@ def test_retrieval_deadline_returns_without_waiting_for_worker(monkeypatch):
     assert elapsed < .15
 
 
+def test_capabilities_answer_does_not_require_an_api_key(monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY")
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("A capabilities question should not run retrieval")
+
+    with TestClient(create_app(unexpected), base_url="http://127.0.0.1:8765") as client:
+        response = client.post("/api/query", json={"question": "Bạn có thể làm những gì?", "mode": "auto"})
+
+    assert response.status_code == 200 and response.json()["status"] == "capabilities"
+    assert response.json()["answer_ready"] is False
+
+
+def test_query_uses_server_configured_gemini_model(monkeypatch):
+    from rag.generation import DraftText
+
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only-no-network")
+    monkeypatch.setenv("GEMINI_MODEL_STRATEGY", "fixed")
+    model = "gemini-3.6-flash"
+    monkeypatch.setenv("GEMINI_MODEL", model)
+
+    async def draft(question, passages, settings):
+        assert settings.provider == "gemini"
+        assert settings.model == model
+        return DraftText("Bản nháp kiểm tra [S1].", settings.provider, settings.model)
+
+    monkeypatch.setattr("rag.demo_api.generate_answer", draft)
+    with TestClient(create_app(candidates), base_url="http://127.0.0.1:8765") as client:
+        response = client.post("/api/query", json={"question": "osteochondroma", "model": "gemini-3.5-flash-lite"})
+
+    assert response.status_code == 200
+    assert response.json()["model"] == model and response.json()["answer_ready"] is False
+
+
+def test_random_gemini_skips_a_rate_limited_model_on_following_turns(monkeypatch):
+    from rag.generation import DraftText, GEMINI_POOL_MODELS
+
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only-no-network")
+    monkeypatch.setenv("GEMINI_MODEL_STRATEGY", "random")
+    monkeypatch.delenv("GEMINI_MODEL_POOL", raising=False)
+    monkeypatch.setattr("rag.generation.choice", lambda models: models[0])
+    attempts = []
+
+    async def draft(question, passages, settings):
+        attempts.append(settings.model)
+        if len(attempts) == 1:
+            raise DraftError("gemini_rate_limit", "Limit", 429, retry_after=60)
+        if len(attempts) == 3:
+            raise DraftError("gemini_rate_limit", "Limit", 429, retry_after=60)
+        return DraftText("Bản nháp [S1].", settings.provider, settings.model)
+
+    monkeypatch.setattr("rag.demo_api.generate_answer", draft)
+    with TestClient(create_app(candidates), base_url="http://127.0.0.1:8765") as client:
+        config = client.get("/api/config").json()
+        request = {"question": "osteochondroma"}
+        first = client.post("/api/query", json=request)
+        second = client.post("/api/query", json=request)
+        third = client.post("/api/query", json=request)
+
+    assert config["model_strategy"] == "random" and config["model_pool"] == list(GEMINI_POOL_MODELS)
+    assert first.status_code == 200 and first.json()["model"] == GEMINI_POOL_MODELS[1]
+    assert second.status_code == third.status_code == 429
+    assert attempts == [GEMINI_POOL_MODELS[0], GEMINI_POOL_MODELS[1], GEMINI_POOL_MODELS[1]]
+
+
+def test_gemini_pool_fails_over_on_503_unavailable_and_cools_down_failing_model(monkeypatch):
+    from rag.generation import DraftText
+
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only-no-network")
+    monkeypatch.setenv("GEMINI_MODEL_STRATEGY", "priority")
+    monkeypatch.setenv("GEMINI_MODEL_POOL", "gemini-3.1-flash-lite,gemini-3.5-flash-lite")
+    attempts = []
+
+    async def draft(question, passages, settings):
+        attempts.append(settings.model)
+        if settings.model == "gemini-3.1-flash-lite":
+            raise DraftError("gemini_unavailable", "High demand", 502)
+        return DraftText("Bản nháp [S1].", settings.provider, settings.model)
+
+    monkeypatch.setattr("rag.demo_api.generate_answer", draft)
+    with TestClient(create_app(candidates), base_url="http://127.0.0.1:8765") as client:
+        first = client.post("/api/query", json={"question": "osteochondroma"})
+        second = client.post("/api/query", json={"question": "osteochondroma"})
+
+    assert first.status_code == 200 and first.json()["model"] == "gemini-3.5-flash-lite"
+    assert second.status_code == 200 and second.json()["model"] == "gemini-3.5-flash-lite"
+    assert attempts == ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]
+
+
 def test_config_reports_openrouter_without_exposing_key(monkeypatch):
     provider = "openrouter"
     monkeypatch.setenv("LLM_PROVIDER", provider)
@@ -301,6 +393,7 @@ def test_config_reports_openrouter_without_exposing_key(monkeypatch):
     assert response.status_code == 200
     assert response.json()["provider"] == provider
     assert response.json()["configured"] is True
+    assert response.json()["model"] == response.json()["vision_model"] == "google/gemini-2.5-flash-lite"
     assert "private-test-value" not in response.text
     assert "api_key" not in response.text
     assert response.headers["cache-control"] == "no-store"
@@ -317,5 +410,21 @@ def test_groq_cannot_be_selected_as_primary_provider(monkeypatch):
         response = client.post("/api/query", json={"question": "osteochondroma"})
     assert config["provider"] is None
     assert config["configured"] is False
+    assert config["vision_model"] is None and config["model_pool"] == []
     assert response.status_code == 503
     assert response.json()["error_code"] == "provider_invalid"
+
+
+def test_image_chat_decompression_bomb_returns_413(monkeypatch):
+    output = BytesIO()
+    Image.new("RGB", (4, 4), "white").save(output, format="PNG")
+    raw = output.getvalue()
+
+    def raise_bomb(*_args, **_kwargs):
+        raise Image.DecompressionBombError("Synthetic bomb")
+
+    monkeypatch.setattr("rag.demo_api.Image.open", raise_bomb)
+    with TestClient(create_app(lambda *_a, **_k: None), base_url="http://127.0.0.1:8765") as client:
+        response = client.post("/api/image-chat", data={"question": "Mô tả ảnh"},
+                               files={"file": ("bomb.png", raw, "image/png")})
+    assert response.status_code == 413

@@ -29,7 +29,7 @@ class CaseApiTests(unittest.TestCase):
             'device': 'test-only', 'sha256': {'best_model.pt': 'b' * 64}, 'labels': LABELS
         }))
         app.include_router(router)
-        self.client = TestClient(app)
+        self.client = TestClient(app, base_url='http://127.0.0.1:8000')
         self.client.__enter__()
         image = io.BytesIO()
         Image.new('RGB', (20, 20)).save(image, format='PNG')
@@ -42,7 +42,7 @@ class CaseApiTests(unittest.TestCase):
 
     def test_case_lifecycle(self):
         metadata = {key: 0 for key in META_COLS}
-        metadata.update(age=30, gender='M')
+        metadata.update({'age': 30, 'gender': 'M', 'lower limb': 1, 'frontal': 1})
         prediction = self.client.post('/predict',
             data={'metadata': json.dumps(metadata)},
             files={'file': ('patient-identifier-123.png', self.image, 'image/png')})
@@ -77,6 +77,10 @@ class CaseApiTests(unittest.TestCase):
         stats = self.client.get('/dashboard/stats').json()
         self.assertEqual(stats['total_cases'], 1)
         self.assertEqual(stats['corrected_cases'], 1)
+        evil = {'Origin': 'https://evil.example'}
+        self.assertEqual(self.client.post(f'/cases/{case_id}/comments', json={'content': 'x'}, headers=evil).status_code, 403)
+        self.assertEqual(self.client.post(f'/cases/{case_id}/corrections', json={'corrected_label': 'no-tumor'}, headers=evil).status_code, 403)
+        self.assertEqual(self.client.delete(f'/cases/{case_id}', headers=evil).status_code, 403)
         self.assertEqual(self.client.delete(f'/cases/{case_id}').status_code, 200)
         self.assertEqual(self.client.get(f'/cases/{case_id}').status_code, 404)
 

@@ -9,6 +9,7 @@ const binary = [
  ['frontal','Hướng thẳng'],['lateral','Hướng nghiêng'],['oblique','Hướng chếch']
 ];
 const keys = ['age','gender', ...binary.map(x=>x[0])];
+const viewKeys = new Set(['frontal','lateral','oblique']);
 const labels = ['no-tumor','osteochondroma','multiple osteochondromas','simple bone cyst','giant cell tumor','osteofibroma','synovial osteochondroma','other bt','osteosarcoma','other mt'];
 let selectedFile=null, objectUrl=null, importedCases=[], expectedImage=null, lastResult=null, busy=false, caseSaved=false;
 const controls=new Map();
@@ -34,6 +35,8 @@ function validateMetadata(m){
  if(typeof m.age!=='number'||!Number.isFinite(m.age)||m.age<0||m.age>120) throw Error('Tuổi phải là số từ 0 đến 120.');
  if(!['M','F'].includes(m.gender)) throw Error('Giới tính phải là M hoặc F.');
  for(const [k] of binary) if(typeof m[k]!=='number'|| ![0,1].includes(m[k])) throw Error(`Trường ${k} phải là số 0 hoặc 1.`);
+ if(!binary.some(([k])=>!viewKeys.has(k) && m[k]===1)) throw Error('Chọn ít nhất một vị trí xương/khớp/chi (= 1).');
+ if([...viewKeys].filter(k=>m[k]===1).length!==1) throw Error('Chọn đúng một tư thế chụp: frontal, lateral hoặc oblique (= 1).');
  return m;
 }
 function normalizedName(s){return String(s).replaceAll('\\','/').split('/').pop().toLowerCase().replace(/\.jpeg$/,'.jpg');}

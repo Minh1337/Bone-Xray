@@ -24,10 +24,10 @@ class ApiTests(unittest.TestCase):
         def loader():
             self.loads += 1
             return self.fake, {'device': 'test-only', 'sha256': {'best_model.pt': 'fake'}, 'labels': LABELS}
-        self.client = TestClient(create_app(loader))
+        self.client = TestClient(create_app(loader), base_url='http://127.0.0.1:8000')
         self.client.__enter__()
         self.meta = {k: 0 for k in META_COLS}
-        self.meta.update(age=48, gender='F')
+        self.meta.update({'age': 48, 'gender': 'F', 'lower limb': 1, 'frontal': 1})
         b = io.BytesIO()
         Image.new('RGB', (20, 20)).save(b, format='PNG')
         self.png = b.getvalue()
@@ -88,8 +88,33 @@ class ApiTests(unittest.TestCase):
         def bad():
             raise RuntimeError('Missing checkpoint')
         with self.assertRaises(RuntimeError):
-            with TestClient(create_app(bad)):
+            with TestClient(create_app(bad), base_url='http://127.0.0.1:8000'):
                 pass
+
+    def test_rejects_missing_site_or_invalid_view_count(self):
+        no_site = {k: 0 for k in META_COLS}
+        no_site.update({'age': 40, 'gender': 'M', 'frontal': 1})
+        self.assertEqual(self.send(no_site).status_code, 422)
+        no_view = {k: 0 for k in META_COLS}
+        no_view.update({'age': 40, 'gender': 'M', 'lower limb': 1})
+        self.assertEqual(self.send(no_view).status_code, 422)
+        two_views = {k: 0 for k in META_COLS}
+        two_views.update({'age': 40, 'gender': 'M', 'lower limb': 1, 'frontal': 1, 'lateral': 1})
+        self.assertEqual(self.send(two_views).status_code, 422)
+
+    def test_host_origin_and_security_headers(self):
+        r = self.client.get('/health')
+        self.assertEqual(r.headers.get('x-content-type-options'), 'nosniff')
+        self.assertEqual(r.headers.get('cache-control'), 'no-store')
+        cross_origin = self.client.post(
+            '/predict',
+            data={'metadata': json.dumps(self.meta)},
+            files={'file': ('image.png', self.png, 'image/png')},
+            headers={'Origin': 'https://evil.example'},
+        )
+        self.assertEqual(cross_origin.status_code, 403)
+        bad_host = self.client.get('/health', headers={'Host': 'evil.example'})
+        self.assertEqual(bad_host.status_code, 400)
 
 if __name__ == '__main__':
     unittest.main()

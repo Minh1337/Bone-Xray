@@ -13,7 +13,7 @@ class UIRouteTests(unittest.TestCase):
         with patch.object(xray_api, 'app', fake_app):
             sys.modules.pop('bonescope.xray_ui', None)
             module = importlib.import_module('bonescope.xray_ui')
-            with TestClient(module.app) as client:
+            with TestClient(module.app, base_url='http://127.0.0.1:8000') as client:
                 self.assertEqual(client.get('/').status_code, 200)
                 self.assertIn('BoneScope', client.get('/').text)
                 self.assertEqual(client.get('/history').status_code, 200)

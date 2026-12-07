@@ -12,15 +12,12 @@ import secrets
 from threading import Lock
 from time import monotonic
 
+from bonescope.validation import SITE_FIELDS, VIEW_FIELDS, check_anatomical_metadata
 from rag.generation import INSTRUCTIONS, request_response, response_text
 
 
 CASE_TTL_SECONDS = 1800
 MAX_CASES = 50
-SITE_FIELDS = ("hand", "ulna", "radius", "humerus", "foot", "tibia", "fibula", "femur",
-               "hip bone", "ankle-joint", "knee-joint", "hip-joint", "elbow-joint",
-               "shoulder-joint", "upper limb", "lower limb", "pelvis")
-VIEW_FIELDS = ("frontal", "lateral", "oblique")
 NOTICE = ("Kết quả phân loại tự động cho mục đích học tập. Điểm là đầu ra softmax chưa hiệu chỉnh, "
           "không phải xác suất mắc bệnh và không phải chẩn đoán.")
 
@@ -67,12 +64,10 @@ LABEL_GUIDE = {
 def check_demo_metadata(meta):
     """Extra demo rule observed in all 3,746 BTXRD rows: >=1 site, exactly one view.
 
-    This rejects an untouched all-zero form instead of silently guessing.
+    Delegates to bonescope.validation.check_anatomical_metadata so X-ray Workbench
+    and Research Studio enforce the exact same validation contract.
     """
-    if not any(meta.get(key) == 1 for key in SITE_FIELDS):
-        raise ValueError("Chọn ít nhất một vị trí xương/khớp/chi của ảnh; không để trống.")
-    if sum(meta.get(key) == 1 for key in VIEW_FIELDS) != 1:
-        raise ValueError("Chọn đúng một tư thế chụp: frontal, lateral hoặc oblique.")
+    check_anatomical_metadata(meta)
 
 
 class CaseStore:

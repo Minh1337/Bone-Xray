@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -12,6 +13,8 @@ MAX_CONVERSATIONS = 500
 MAX_MESSAGES_PER_CONVERSATION = 2000
 SOURCE_FIELDS = ("chunk_id", "source_id", "title", "publisher", "url", "section",
                  "source_date", "license", "source_sha256", "text_sha256", "text")
+SOURCE_FIELD_LIMITS = {"text": 8000}
+DEFAULT_SOURCE_FIELD_LIMIT = 512
 
 
 def now():
@@ -22,12 +25,48 @@ def connect():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DB_PATH, timeout=10)
     db.row_factory = sqlite3.Row
+    db.execute("PRAGMA journal_mode=WAL")
     db.execute("PRAGMA foreign_keys=ON")
     return db
 
 
+@contextmanager
+def get_db():
+    """Yield a SQLite connection, commit/rollback transaction, and always close the handle."""
+    db = connect()
+    try:
+        yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+
+def _sanitize_sources(sources):
+    cleaned = []
+    for source in sources:
+        if not isinstance(source, dict):
+            continue
+        item = {}
+        for key in SOURCE_FIELDS:
+            if key not in source:
+                continue
+            value = source[key]
+            if value is None:
+                item[key] = None
+            elif isinstance(value, str):
+                limit = SOURCE_FIELD_LIMITS.get(key, DEFAULT_SOURCE_FIELD_LIMIT)
+                item[key] = value[:limit]
+            elif isinstance(value, (int, float, bool)):
+                item[key] = value
+        cleaned.append(item)
+    return cleaned
+
+
 def init_db():
-    with connect() as db:
+    with get_db() as db:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS conversations (
           id TEXT PRIMARY KEY, title TEXT NOT NULL, created_at TEXT NOT NULL,
@@ -43,7 +82,7 @@ def init_db():
 
 
 def list_conversations(limit=MAX_CONVERSATIONS):
-    with connect() as db:
+    with get_db() as db:
         rows = db.execute("""SELECT c.id,c.title,c.created_at,c.updated_at,
           (SELECT content FROM messages m WHERE m.conversation_id=c.id ORDER BY id DESC LIMIT 1) preview,
           (SELECT COUNT(*) FROM messages m WHERE m.conversation_id=c.id) message_count
@@ -52,7 +91,7 @@ def list_conversations(limit=MAX_CONVERSATIONS):
 
 
 def get_conversation(cid):
-    with connect() as db:
+    with get_db() as db:
         conv = db.execute("SELECT id,title,created_at,updated_at FROM conversations WHERE id=?", (cid,)).fetchone()
         if conv is None:
             return None
@@ -75,9 +114,8 @@ def save_turn_with_message_id(cid, question, answer, sources=()):
     timestamp = now()
     is_new = cid is None
     cid = cid or uuid.uuid4().hex
-    safe_sources = [{k: source[k] for k in SOURCE_FIELDS if k in source}
-                    for source in sources if isinstance(source, dict)]
-    with connect() as db:
+    safe_sources = _sanitize_sources(sources)
+    with get_db() as db:
         existing = db.execute("SELECT id FROM conversations WHERE id=?", (cid,)).fetchone()
         if existing is None:
             if not is_new:
@@ -103,12 +141,12 @@ def save_turn_with_message_id(cid, question, answer, sources=()):
 
 
 def rename_conversation(cid, title):
-    with connect() as db:
+    with get_db() as db:
         cur = db.execute("UPDATE conversations SET title=?,updated_at=? WHERE id=?", (title.strip()[:100], now(), cid))
         return cur.rowcount > 0
 
 
 def delete_conversation(cid):
-    with connect() as db:
+    with get_db() as db:
         cur = db.execute("DELETE FROM conversations WHERE id=?", (cid,))
         return cur.rowcount > 0

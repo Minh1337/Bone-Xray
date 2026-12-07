@@ -35,6 +35,8 @@
     </div>
   </section>
 
+  <div class="notice" role="note">Bản thử nghiệm học tập/nghiên cứu. Không dùng cho chẩn đoán, sàng lọc, phân loại cấp cứu hay quyết định điều trị. Điểm softmax (0–1) chưa hiệu chuẩn cho lâm sàng; không diễn giải là xác suất mắc bệnh.</div>
+
   <!-- Stat summary cards -->
   <div class="stat-grid">
     <div class="stat-card">
@@ -88,7 +90,7 @@
 
       <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line);">
         <h3 style="font-size: 14px; margin-bottom: 8px;">Ghi chú đánh giá mô hình</h3>
-        <p class="hint">Theo báo cáo xác minh: lớp <code>no-tumor</code> đạt độ chính xác cao nhất (293/293 ảnh test). Các lớp hiếm như <code>osteofibroma</code>, <code>other bt</code>, <code>other mt</code> có số lượng ảnh ít nên cần theo dõi hiệu chỉnh thường xuyên.</p>
+        <p class="hint">Trong dữ liệu BTXRD, 14 trường xương/khớp cụ thể chỉ bật khi có u (bằng 0 ở 100% ca <code>no-tumor</code>), nên kết quả <code>no-tumor</code> (293/293) phản ánh rò rỉ cấu trúc metadata chứ không chỉ năng lực đọc ảnh. Các lớp hiếm như <code>osteofibroma</code>, <code>other bt</code>, <code>other mt</code> có ít mẫu test và F1 thấp; xem chi tiết trong báo cáo đồ án.</p>
       </div>
     </div>
   </div>

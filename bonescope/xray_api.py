@@ -13,9 +13,10 @@ from time import perf_counter
 from time import monotonic
 import warnings
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from PIL import Image, UnidentifiedImageError
-from .api_validation import META_COLS, validate_case
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from .validation import META_COLS, check_anatomical_metadata, validate_case
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_BYTES = 30 * 1024 * 1024
@@ -150,6 +151,15 @@ def predict_upload(predictor, file, meta, extra_check=None):
     return {'scores': scores, 'ranked': ranked, 'seconds': seconds,
             'image_sha256': image_hash.hexdigest(), 'suffix': suffix}
 
+def check_origin(request: Request):
+    """Reject cross-origin requests from other web pages to the local API."""
+    origin = request.headers.get('origin')
+    host = request.headers.get('host', '')
+    expected_origin = f'{request.url.scheme}://{host}'
+    if origin is not None and origin != expected_origin:
+        raise HTTPException(403, 'Cross-origin request rejected')
+
+
 def create_app(loader=load_real):
     guard = Lock()
     @asynccontextmanager
@@ -166,6 +176,15 @@ def create_app(loader=load_real):
 
     app = FastAPI(title='Bone X-ray API', version='0.1.0', lifespan=lifespan,
                   description='Local coursework demo. Scores are softmax outputs and are not calibrated for clinical use.')
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=['127.0.0.1', 'localhost'])
+
+    @app.middleware('http')
+    async def security_headers(request: Request, call_next):
+        response = await call_next(request)
+        response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+        if not request.url.path.startswith('/ui-assets/'):
+            response.headers.setdefault('Cache-Control', 'no-store')
+        return response
 
     @app.get('/health')
     def health():
@@ -177,17 +196,19 @@ def create_app(loader=load_real):
     def schema():
         return {'required_fields': META_COLS, 'age': 'number 0..120',
                 'gender': ['M', 'F'], 'binary_fields': META_COLS[2:],
-                'extra_fields_allowed': False, 'labels': LABELS}
+                'extra_fields_allowed': False, 'labels': LABELS,
+                'rules': 'At least one anatomical site == 1 and exactly one view (frontal/lateral/oblique) == 1'}
 
     @app.post('/predict')
-    def predict(file: UploadFile = File(...), metadata: str = Form(...)):
+    def predict(request: Request, file: UploadFile = File(...), metadata: str = Form(...)):
+        check_origin(request)
         if not getattr(app.state, 'ready', False):
             raise HTTPException(503, 'Model is not ready')
         if not guard.acquire(blocking=False):
             raise HTTPException(429, 'Model is busy; retry after the current prediction', headers={'Retry-After': '1'})
         try:
             meta = parse_metadata(metadata)
-            result = predict_upload(app.state.predictor, file, meta)
+            result = predict_upload(app.state.predictor, file, meta, extra_check=check_anatomical_metadata)
             scores, ranked, seconds = result['scores'], result['ranked'], result['seconds']
             suffix = result['suffix']
             image_digest = result['image_sha256']

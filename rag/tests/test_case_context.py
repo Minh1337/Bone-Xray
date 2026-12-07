@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 import pytest
 
-from bonescope.api_validation import META_COLS
+from bonescope.validation import META_COLS
 from rag import case_context as cases
 from rag.demo_api import create_app
 from rag.generation import DraftError
@@ -19,8 +19,7 @@ from bonescope.xray_api import LABELS
 def isolated_env(monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "openrouter")
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-only-no-network")
-    monkeypatch.setenv("OPENROUTER_MODEL", "openrouter/free")
-    monkeypatch.setenv("OPENROUTER_REASONING_EFFORT", "none")
+    monkeypatch.setenv("OPENROUTER_MODEL", "google/gemini-2.5-flash-lite")
     monkeypatch.setenv("OPENROUTER_TIMEOUT_SECONDS", "35")
     monkeypatch.setenv("OPENROUTER_MAX_OUTPUT_TOKENS", "1600")
 
@@ -135,7 +134,7 @@ def test_direct_label_explain_retrieves_sources_and_keeps_privacy_boundaries(mon
         sent_payloads.append({"case_context": ctx, "passages": passages})
         from rag.generation import DraftText
         return DraftText("### Kết quả mô hình\nTop-1 osteochondroma.\n### Tài liệu nói gì về khái niệm\nU lành [S1].\n### Giới hạn\nChỉ học tập.",
-                         "openrouter", "openrouter/free")
+                         "openrouter", "google/gemini-2.5-flash-lite")
 
     monkeypatch.setattr("rag.case_context.explain_case", fake_explain)
     with TestClient(create_app(fake_retrieve, loader), base_url="http://127.0.0.1:8765") as client:
@@ -227,7 +226,7 @@ def test_followup_query_uses_server_owned_case_and_rejects_client_score_injectio
     async def fake_plan(question, history, settings, *, force_search=False, case_context=None, extra_instructions=""):
         captured["case_context"] = case_context
         return {"route": "chat", "answer": "Nhãn Top-1 của ca đang mở là simple bone cyst (điểm 0.82).",
-                "provider": "openrouter", "model": "openrouter/free"}
+                "provider": "openrouter", "model": "google/gemini-2.5-flash-lite"}
 
     monkeypatch.setattr("rag.demo_api.plan_turn", fake_plan)
     with TestClient(create_app(fake_retrieve, loader), base_url="http://127.0.0.1:8765") as client:

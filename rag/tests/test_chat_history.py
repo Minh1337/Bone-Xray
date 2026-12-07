@@ -131,3 +131,23 @@ def test_http_history_endpoints_persist_across_requests_and_delete_cascade(monke
         assert stale.status_code == 409
         assert client.get(f"/api/conversations/{conversation_id}").status_code == 404
 
+
+def test_get_db_closes_connection_and_bounds_source_field_sizes(monkeypatch, tmp_path):
+    import sqlite3
+
+    use_temp_database(monkeypatch, tmp_path)
+    chat_history.init_db()
+    with chat_history.get_db() as conn:
+        mode = conn.execute("PRAGMA journal_mode").fetchone()[0].lower()
+    assert mode == "wal"
+    with pytest.raises(sqlite3.ProgrammingError):
+        conn.execute("SELECT 1")
+
+    cid = chat_history.save_turn(None, "Q", "A", [{
+        "source_id": "s" * 1000, "text": "t" * 10000, "nested": {"bad": 1},
+    }])
+    saved_source = chat_history.get_conversation(cid)["messages"][1]["sources"][0]
+    assert len(saved_source["source_id"]) == chat_history.DEFAULT_SOURCE_FIELD_LIMIT
+    assert len(saved_source["text"]) == chat_history.SOURCE_FIELD_LIMITS["text"]
+    assert "nested" not in saved_source
+
